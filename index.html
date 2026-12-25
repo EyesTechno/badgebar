@@ -129,7 +129,7 @@ function row(user, a, counts, own, rival) {
     text.textContent = p.next === null ? (tier ? t.all : has) : has + t.left(p.percent, p.left, tier ? t.tiers[TIERS[p.level]].toLowerCase() : "");
   };
   let value;
-  if (a.auto) value = el("span", { className: "count", textContent: counts[a.id].toLocaleString(lang) });
+  if (a.auto) value = el("a", { className: "count", href: a.id === "pull-shark" ? `https://github.com/search?type=pullrequests&q=${encodeURIComponent(`author:${user} is:pr is:merged`)}` : `https://github.com/${user}?tab=repositories&sort=stargazers`, ariaLabel: `${a.name}: ${counts[a.id].toLocaleString(lang)}, GitHub`, textContent: counts[a.id].toLocaleString(lang) });
   else {
     const once = a.tiers.length === 1;
     value = el("input", once ? { type: "checkbox", checked: own[a.id] > 0 } : { type: "number", min: 0, value: own[a.id] || 0 });
