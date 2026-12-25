@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BadgeBar</title>
+<meta name="description" content="See how close you are to your next GitHub achievement.">
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#fff7e8, #1c1420); --ink: light-dark(#2a1630, #fbeedd); --soft: light-dark(#6d5872, #bda9bf); --track: light-dark(#f0dfc8, #35283b); --hot: light-dark(#d6336c, #ff6b9d); }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+main { max-width: 760px; margin: auto; padding: clamp(28px, 7vw, 72px) 20px; }
+h1 { font-size: clamp(40px, 9vw, 68px); line-height: 1; margin: 0 0 12px; letter-spacing: -.03em; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
+input, button { font: inherit; height: 48px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg); color: var(--ink); padding: 0 14px; }
+form input { flex: 1 1 220px; }
+form button { background: var(--ink); color: var(--bg); font-weight: 700; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+#status { min-height: 1.5em; color: var(--soft); margin: 0 0 20px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: 18px 0; border-top: 2px solid var(--track); }
+li header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+h2 { font-size: 20px; margin: 0; }
+li p, footer { color: var(--soft); margin: 0; font-size: 15px; }
+li input { width: 92px; height: 44px; text-align: center; }
+.count { font-size: 24px; font-weight: 800; }
+.bar { height: 14px; border-radius: 7px; background: var(--track); margin: 12px 0 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--hot); border-radius: 7px; transition: width .3s; }
+footer { margin-top: 32px; }
+a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>BadgeBar</h1>
+<p>See how close you are to your next GitHub achievement.</p>
+<form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Check</button></form>
+<p id="status" role="status"></p>
+<ul id="list"></ul>
+<footer>Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</footer>
+</main>
+<script type="module">
+import { ACHIEVEMENTS, TIERS, parseUser, progress } from "./progress.js";
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const read = (user) => { try { return JSON.parse(localStorage.getItem("badgebar:" + user.toLowerCase())) || {}; } catch { return {}; } };
+const save = (user, data) => { try { localStorage.setItem("badgebar:" + user.toLowerCase(), JSON.stringify(data)); } catch { /* private mode */ } };
+
+async function api(path) {
+  const r = await fetch("https://api.github.com/" + path, { headers: { Accept: "application/vnd.github+json" } }).catch(() => { throw new Error("Could not reach GitHub. Check your connection."); });
+  if (r.status === 404) throw new Error("That user does not exist.");
+  if (r.status === 403 || r.status === 429) throw new Error("GitHub's hourly limit was reached. Try again later.");
+  if (!r.ok) throw new Error("GitHub returned an error. Try again later.");
+  return r.json();
+}
+
+function row(user, a, counts, own) {
+  const fill = el("i"), text = el("p"), bar = el("div", { className: "bar" }, fill);
+  bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", a.name);
+  const draw = (n) => {
+    const p = progress(a.tiers, n), tier = a.tiers.length > 1;
+    fill.style.width = p.percent + "%"; bar.setAttribute("aria-valuenow", p.percent);
+    const has = p.level ? (tier ? `${TIERS[p.level - 1]} unlocked. ` : "Unlocked.") : "";
+    text.textContent = p.next === null ? (tier ? "Every tier unlocked." : has) : `${has}${p.percent}%, ${p.left} to go${tier ? ` for ${TIERS[p.level].toLowerCase()}` : ""}`;
+  };
+  let value;
+  if (a.auto) value = el("span", { className: "count", textContent: counts[a.id].toLocaleString("en") });
+  else {
+    value = el("input", { type: "number", min: 0, value: own[a.id] || 0 }); value.setAttribute("aria-label", a.name + " count");
+    value.oninput = () => { own[a.id] = Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); };
+  }
+  draw(a.auto ? counts[a.id] : own[a.id] || 0);
+  return el("li", {}, el("header", {}, el("div", {}, el("h2", { textContent: a.name }), el("p", { textContent: a.how })), value), bar, text);
+}
+
+let run = 0;
+async function check(input) {
+  const user = parseUser(input), id = ++run;
+  $("list").replaceChildren();
+  if (!user) { $("status").textContent = "Type a valid GitHub username."; return; }
+  $("status").textContent = "Checking…";
+  try {
+    const profile = await api("users/" + user);
+    const [prs, repos] = await Promise.all([
+      api(`search/issues?per_page=1&q=${encodeURIComponent(`author:${user} is:pr is:merged`)}`),
+      api(`search/repositories?per_page=1&sort=stars&order=desc&q=${encodeURIComponent(`user:${user}`)}`),
+    ]);
+    if (id !== run) return;
+    const counts = { "pull-shark": prs.total_count, starstruck: repos.items[0]?.stargazers_count || 0 };
+    $("status").textContent = `Progress for ${profile.login}`;
+    const own = read(user);
+    $("list").replaceChildren(...ACHIEVEMENTS.map((a) => row(user, a, counts, own)));
+    history.replaceState(null, "", "?user=" + user);
+  } catch (e) { if (id === run) $("status").textContent = e.message; }
+}
+$("form").onsubmit = (e) => { e.preventDefault(); check($("user").value); };
+const first = new URLSearchParams(location.search).get("user");
+if (first) { $("user").value = first; check(first); }
+</script>
+</body>
+</html>
