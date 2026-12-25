@@ -36,6 +36,7 @@ li input { flex: none; width: 92px; height: 44px; text-align: center; }
 li input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--hot); cursor: pointer; }
 details { margin-top: 6px; font-size: 15px; }
 summary { width: fit-content; padding: 8px 0; cursor: pointer; }
+li .versus { color: var(--ink); font-weight: 700; }
 .count { font-size: 24px; font-weight: 800; }
 .bar { height: 14px; border-radius: 7px; background: var(--track); margin: 12px 0 6px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--hot); border-radius: 7px; transition: width .3s; }
@@ -48,7 +49,7 @@ a { color: inherit; }
 <main>
 <h1>BadgeBar</h1>
 <p id="lead">Your GitHub achievements, as progress bars.</p>
-<form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="go">See my progress</button></form>
+<form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><input id="rival" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="go">See my progress</button></form>
 <p id="status" role="status"></p>
 <button id="copy" type="button" hidden>Copy link</button>
 <p id="total"></p>
@@ -62,7 +63,7 @@ import { lang, t } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
 $("lead").textContent = t.lead; $("go").textContent = t.check; $("copy").textContent = t.copy; $("foot").textContent = t.foot;
-$("near-text").textContent = t.near; $("hide-text").textContent = t.hide; $("user").placeholder = t.user; $("user").setAttribute("aria-label", t.user);
+$("near-text").textContent = t.near; $("hide-text").textContent = t.hide; $("user").placeholder = t.user; $("rival").placeholder = t.rival; $("rival").setAttribute("aria-label", t.rival); $("user").setAttribute("aria-label", t.user);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const read = (user) => { try { return JSON.parse(localStorage.getItem("badgebar:" + user.toLowerCase())) || {}; } catch { return {}; } };
 const save = (user, data) => { try { localStorage.setItem("badgebar:" + user.toLowerCase(), JSON.stringify(data)); } catch { /* private mode */ } };
@@ -80,7 +81,7 @@ function total(counts, own) {
   $("total").textContent = t.total(done, ACHIEVEMENTS.length);
 }
 
-function row(user, a, counts, own) {
+function row(user, a, counts, own, rival) {
   const fill = el("i"), text = el("p"), bar = el("div", { className: "bar" }, fill);
   bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", a.name);
   const draw = (n) => {
@@ -98,49 +99,60 @@ function row(user, a, counts, own) {
     value.oninput = () => { own[a.id] = once ? +value.checked : Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); total(counts, own); };
   }
   draw(a.auto ? counts[a.id] : own[a.id] || 0);
-  return el("li", {}, el("header", {}, el("div", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })));
+  const versus = el("p", { className: "versus" });
+  if (rival && a.auto) {
+    const other = rival.counts[a.id], gap = counts[a.id] - other;
+    versus.textContent = `vs ${rival.login}: ${other.toLocaleString(lang)} (${gap > 0 ? "+" : ""}${gap.toLocaleString(lang)})`;
+  }
+  return el("li", {}, el("header", {}, el("div", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })));
 }
 
 let view = null;
 function render() {
-  const { user, counts, own } = view, amount = (a) => (a.auto ? counts[a.id] : own[a.id] || 0);
+  const { user, counts, own, rival } = view, amount = (a) => (a.auto ? counts[a.id] : own[a.id] || 0);
   const list = ACHIEVEMENTS.filter((a) => !$("hide").checked || amount(a) < a.tiers[0]);
   const rank = (a) => { const p = progress(a.tiers, amount(a)); return p.next === null ? -1 : p.percent; };
   if ($("near").checked) list.sort((a, b) => rank(b) - rank(a));
-  $("list").replaceChildren(...list.map((a) => row(user, a, counts, own)));
+  $("list").replaceChildren(...list.map((a) => row(user, a, counts, own, rival)));
   total(counts, own);
 }
 $("near").onchange = $("hide").onchange = render;
 
+async function load(user) {
+  const profile = await api("users/" + user);
+  const [prs, repos] = await Promise.all([
+    api(`search/issues?per_page=1&q=${encodeURIComponent(`author:${user} is:pr is:merged`)}`),
+    api(`search/repositories?per_page=1&sort=stars&order=desc&q=${encodeURIComponent(`user:${user}`)}`),
+  ]);
+  return { login: profile.login, counts: { "pull-shark": prs.total_count, starstruck: repos.items[0]?.stargazers_count || 0 } };
+}
+
 let run = 0;
-async function check(input) {
-  const user = parseUser(input), id = ++run;
+async function check(input, other = "") {
+  const user = parseUser(input), second = parseUser(other), id = ++run;
   $("list").replaceChildren(); $("copy").hidden = $("options").hidden = true; $("total").textContent = "";
-  if (!user) { $("status").textContent = t.invalid; return; }
+  if (!user || (other.trim() && !second)) { $("status").textContent = t.invalid; return; }
   $("status").textContent = t.checking;
   try {
-    const profile = await api("users/" + user);
-    const [prs, repos] = await Promise.all([
-      api(`search/issues?per_page=1&q=${encodeURIComponent(`author:${user} is:pr is:merged`)}`),
-      api(`search/repositories?per_page=1&sort=stars&order=desc&q=${encodeURIComponent(`user:${user}`)}`),
-    ]);
+    const { login, counts } = await load(user);
+    const rival = second && second.toLowerCase() !== user.toLowerCase() ? await load(second) : null;
     if (id !== run) return;
-    const counts = { "pull-shark": prs.total_count, starstruck: repos.items[0]?.stargazers_count || 0 };
-    $("status").textContent = t.progress(profile.login);
+    $("status").textContent = t.progress(login);
     const own = read(user);
-    view = { user, counts, own };
+    view = { user, counts, own, rival };
     render();
-    history.replaceState(null, "", "?user=" + user);
+    history.replaceState(null, "", "?user=" + user + (rival ? "&vs=" + rival.login : ""));
     $("copy").hidden = $("options").hidden = false;
   } catch (e) { if (id === run) $("status").textContent = e.message; }
 }
-$("form").onsubmit = (e) => { e.preventDefault(); check($("user").value); };
+$("form").onsubmit = (e) => { e.preventDefault(); check($("user").value, $("rival").value); };
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); $("status").textContent = t.copied; }
   catch { $("status").textContent = t.blocked; }
 };
 const first = new URLSearchParams(location.search).get("user");
-if (first) { $("user").value = first; check(first); }
+const vs = new URLSearchParams(location.search).get("vs") || "";
+if (first) { $("user").value = first; $("rival").value = vs; check(first, vs); }
 </script>
 </body>
 </html>

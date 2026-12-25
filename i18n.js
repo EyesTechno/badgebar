@@ -17,6 +17,7 @@ const en = {
   count: (name) => `${name} count`,
   total: (n, all) => `${n} of ${all} unlocked`,
   how: {},
+  rival: "Compare with (optional)",
   tip: "Tip",
   tips: {
     "pull-shark": "Send your changes through a pull request instead of committing straight to main.",
@@ -57,6 +58,7 @@ const es = {
     sponsor: "Patrocina a alguien con GitHub Sponsors",
     "finishing-touch": "Fusiona pull requests que mejoren una interfaz",
   },
+  rival: "Comparar con (opcional)",
   tip: "Consejo",
   tips: {
     "pull-shark": "Envía tus cambios con un pull request en vez de subirlos directos a main.",
