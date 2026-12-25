@@ -1,8 +1,8 @@
-import { cleanCounts } from "./counts.js";
+import { cleanCounts, cleanGoals } from "./counts.js";
 import { cleanHistory, dayOf } from "./history.js";
 
-// What the browser keeps: the typed counts and the history, one entry of each per username.
-const COUNTS = "badgebar:", HISTORY = "badgebar-history:";
+// What the browser keeps: the typed counts, the history and the goals, one entry of each per username.
+const COUNTS = "badgebar:", HISTORY = "badgebar-history:", GOALS = "badgebar-goals:";
 const get = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 const set = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); return true; } catch { return false; /* private mode or full */ } };
 const all = (prefix, read) => {
@@ -17,5 +17,10 @@ export const readHistory = (user) => cleanHistory(get(HISTORY + user.toLowerCase
 export const saveHistory = (user, data) => set(HISTORY + user.toLowerCase(), data);
 export const readAllHistory = () => all(HISTORY, readHistory);
 
-export const forget = (user) => { try { for (const prefix of [COUNTS, HISTORY]) localStorage.removeItem(prefix + user.toLowerCase()); } catch { /* blocked storage */ } };
-export const isAbout = (key, user) => key === null || key === COUNTS + user.toLowerCase() || key === HISTORY + user.toLowerCase();
+export const readGoals = (user) => cleanGoals(get(GOALS + user.toLowerCase()));
+export const saveGoals = (user, data) => set(GOALS + user.toLowerCase(), data);
+export const readAllGoals = () => all(GOALS, readGoals);
+
+const keys = (user) => [COUNTS, HISTORY, GOALS].map((prefix) => prefix + user.toLowerCase());
+export const forget = (user) => { try { for (const key of keys(user)) localStorage.removeItem(key); } catch { /* blocked storage */ } };
+export const isAbout = (key, user) => key === null || keys(user).includes(key);

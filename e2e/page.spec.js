@@ -74,7 +74,7 @@ test("keeps the typed counts and clears them", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
   page.on("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Clear my counts and history" }).click();
+  await page.getByRole("button", { name: "Clear my data" }).click();
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("");
 });
 
@@ -161,7 +161,7 @@ test("draws the history of the saved days", async ({ page }) => {
   await item(page, "Starstruck").locator("summary", { hasText: "History" }).click();
   await expect(item(page, "Starstruck")).toContainText("History starts on");
   page.on("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Clear my counts and history" }).click();
+  await page.getByRole("button", { name: "Clear my data" }).click();
   await expect(item(page, "Pull Shark").locator("summary", { hasText: "History" })).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem("badgebar-history:octocat"))).toBeNull();
 });
@@ -175,6 +175,23 @@ test("keeps history only for users typed in the form or with counts", async ({ p
   await page.getByRole("button", { name: "See my progress" }).click();
   await expect(page.locator("#status")).toHaveText("Progress for hubot");
   expect(await saved()).toEqual(["badgebar-history:hubot"]);
+});
+
+test("shows the progress towards a chosen goal and remembers it", async ({ page }) => {
+  await page.goto("/?user=octocat");
+  await item(page, "Pull Shark").locator("summary", { hasText: "Goal" }).click();
+  await page.getByRole("combobox", { name: "Goal for Pull Shark" }).selectOption("Gold (1,024)");
+  await expect(item(page, "Pull Shark")).toContainText("Goal: 1%, 1,004 to go for gold");
+  await page.reload();
+  await expect(item(page, "Pull Shark")).toContainText("Goal: 1%, 1,004 to go for gold");
+  await item(page, "Galaxy Brain").locator("summary", { hasText: "Goal" }).click();
+  await page.getByRole("combobox", { name: "Goal for Galaxy Brain" }).selectOption("Bronze (8)");
+  await page.getByLabel("Galaxy Brain count").fill("8");
+  await expect(item(page, "Galaxy Brain")).toContainText("Goal: bronze reached!");
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Clear my data" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Goal: " })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("badgebar-goals:octocat"))).toBeNull();
 });
 
 test("loads the merged pull requests only when asked", async ({ page }) => {

@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanCounts, conflicts, fromFile, hasCounts, toFile } from "./counts.js";
+import { cleanCounts, cleanGoals, conflicts, fromFile, hasCounts, toFile } from "./counts.js";
 
 const file = (counts) => JSON.stringify({ badgebar: 1, counts });
 
 test("a saved file gives the same counts back", () => {
   const users = { octocat: { pair: 3, yolo: 1 }, constructor: { "galaxy-brain": 8 } };
-  assert.deepEqual(fromFile(toFile(users)), { users, history: {}, skipped: false });
+  assert.deepEqual(fromFile(toFile(users)), { users, history: {}, goals: {}, skipped: false });
 });
 
 test("keeps only known achievements with usable numbers", () => {
@@ -20,13 +20,24 @@ test("rejects files that are not from BadgeBar", () => {
 
 test("a saved file gives the same history back", () => {
   const history = { octocat: [{ day: "2026-12-24", counts: { "pull-shark": 20, pair: 1 } }] };
-  assert.deepEqual(fromFile(toFile({}, history), "2026-12-25"), { users: {}, history, skipped: false });
-  assert.deepEqual(fromFile(toFile({}, { octocat: [...history.octocat, { day: "x" }], "not valid": [], hubot: 5 }), "2026-12-25"), { users: {}, history, skipped: true });
+  assert.deepEqual(fromFile(toFile({}, history), "2026-12-25"), { users: {}, history, goals: {}, skipped: false });
+  assert.deepEqual(fromFile(toFile({}, { octocat: [...history.octocat, { day: "x" }], "not valid": [], hubot: 5 }), "2026-12-25"), { users: {}, history, goals: {}, skipped: true });
+});
+
+test("keeps only goals for tiers that exist", () => {
+  assert.deepEqual(cleanGoals({ "pull-shark": 3, pair: 0, starstruck: 4, "galaxy-brain": "1", "finishing-touch": -1, yolo: 0, nope: 1 }), { "pull-shark": 3, pair: 0 });
+  for (const bad of [null, 5, "x", [1]]) assert.deepEqual(cleanGoals(bad), {});
+});
+
+test("a saved file gives the same goals back", () => {
+  const goals = { octocat: { "pull-shark": 3 } };
+  assert.deepEqual(fromFile(toFile({}, {}, goals)), { users: {}, history: {}, goals, skipped: false });
+  assert.deepEqual(fromFile(toFile({}, {}, { ...goals, hubot: { pair: 9 } })), { users: {}, history: {}, goals, skipped: true });
 });
 
 test("says when part of a file was left out", () => {
-  assert.deepEqual(fromFile(file({ octocat: { pair: 3, nope: 1 } })), { users: { octocat: { pair: 3 } }, history: {}, skipped: true });
-  assert.deepEqual(fromFile(file({ octocat: { pair: 3 }, "not valid": { pair: 1 }, hubot: null })), { users: { octocat: { pair: 3 } }, history: {}, skipped: true });
+  assert.deepEqual(fromFile(file({ octocat: { pair: 3, nope: 1 } })), { users: { octocat: { pair: 3 } }, history: {}, goals: {}, skipped: true });
+  assert.deepEqual(fromFile(file({ octocat: { pair: 3 }, "not valid": { pair: 1 }, hubot: null })), { users: { octocat: { pair: 3 } }, history: {}, goals: {}, skipped: true });
 });
 
 test("reads usernames in any case as the same user", () => {

@@ -8,7 +8,7 @@ Type a GitHub username and get a progress bar for each achievement, with what is
 
 Add a second username to compare two people: `https://eyestechno.github.io/badgebar/?user=octocat&vs=torvalds`
 
-You can also sort by the closest achievement, hide the unlocked ones and open a tip for each one. Under Pull Shark, a chart shows when the pull requests were merged. It counts the last 300, and says so when there are more.
+You can also sort by the closest achievement, hide the unlocked ones and open a tip for each one. Set a goal, such as gold, to see how far you are from that tier and not only from the next one. Under Pull Shark, a chart shows when the pull requests were merged. It counts the last 300, and says so when there are more.
 
 The page is in English, Spanish, French, Italian and Portuguese, and follows the language of your browser. You can change it at the bottom of the page.
 
@@ -21,8 +21,8 @@ The page is in English, Spanish, French, Italian and Portuguese, and follows the
 
 - It only counts public activity.
 - Each day you check your progress, the page saves that day's numbers and draws them as a chart. The history starts on your first visit: nothing before that is made up.
-- The counts you type, that history, your last username and your language stay in your browser.
-- To move your counts to another device, save them to a file at the bottom of the page and load it there.
+- The counts you type, that history, your goals, your last username and your language stay in your browser.
+- To move all that to another device, save it to a file at the bottom of the page and load it there.
 - No login, no token, no tracking.
 - GitHub limits how many checks you can make without logging in, so answers are kept for 10 minutes in the same tab.
 - GitHub does not publish the tier thresholds. The ones used here are observed by the community.
