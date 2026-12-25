@@ -177,6 +177,22 @@ test("keeps history only for users typed in the form or with counts", async ({ p
   expect(await saved()).toEqual(["badgebar-history:hubot"]);
 });
 
+test("estimates the next tier, or the goal, from the saved days", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const day = (back) => { const d = new Date(); d.setDate(d.getDate() - back); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"); };
+    localStorage.setItem("badgebar-history:octocat", JSON.stringify([{ day: day(20), counts: { "pull-shark": 2, starstruck: 5 } }, { day: day(10), counts: { "pull-shark": 9, starstruck: 5 } }]));
+  });
+  await page.goto("/?user=octocat");
+  await expect(item(page, "Pull Shark")).toContainText("Estimate at the pace of the last 30 days: silver, ");
+  await expect(item(page, "Starstruck")).not.toContainText("Estimate");
+  await item(page, "Pull Shark").locator("summary", { hasText: "Goal" }).click();
+  await page.getByRole("combobox", { name: "Goal for Pull Shark" }).selectOption("Silver (128)");
+  await expect(item(page, "Pull Shark")).toContainText("last 30 days: silver, ");
+  await page.getByRole("combobox", { name: "Goal for Pull Shark" }).selectOption("Gold (1,024)");
+  await expect(item(page, "Pull Shark")).not.toContainText("Estimate");
+});
+
 test("shows the progress towards a chosen goal and remembers it", async ({ page }) => {
   await page.goto("/?user=octocat");
   await item(page, "Pull Shark").locator("summary", { hasText: "Goal" }).click();

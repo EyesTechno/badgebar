@@ -27,3 +27,14 @@ export const addDay = (history, day, counts) => tidy(new Map([...history.map((s)
 export const mergeHistory = (saved, incoming) => tidy(new Map([...incoming, ...saved].map((s) => [s.day, s.counts])));
 
 export const points = (history, id) => history.filter((s) => id in s.counts).map((s) => ({ day: s.day, n: s.counts[id] }));
+
+// The day a target would be reached at the pace of the last 30 days, or null when there is too little to go on:
+// fewer than 3 snapshots, less than a week, no growth, a count that went down, or more than 2 years to go.
+export function estimate(points, target) {
+  const last = points.at(-1), daysTo = (p) => (toDate(last.day) - toDate(p.day)) / 864e5;
+  const recent = points.filter((p) => daysTo(p) <= 30);
+  if (recent.length < 3 || last.n >= target || recent.some((p, i) => i && p.n < recent[i - 1].n)) return null;
+  const span = daysTo(recent[0]), gain = last.n - recent[0].n, wait = Math.ceil(((target - last.n) * span) / gain);
+  if (span < 7 || !gain || wait > 730) return null;
+  return new Date(+toDate(last.day) + wait * 864e5).toISOString().slice(0, 10);
+}
