@@ -49,6 +49,7 @@ li .versus { color: var(--ink); font-weight: 700; }
 .bar { height: 14px; border-radius: 7px; background: var(--track); margin: 12px 0 6px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--hot); border-radius: 7px; transition: width .3s; }
 footer { margin-top: 32px; }
+select { font: inherit; height: 44px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg); color: var(--ink); }
 footer nav a { display: inline-block; padding: 12px 16px 12px 0; }
 a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
@@ -65,11 +66,11 @@ a { color: inherit; }
 <p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label><label><input type="checkbox" id="hide"> <span id="hide-text"></span></label></p>
 <section id="start" hidden><p id="intro"></p><button id="demo" type="button"></button></section>
 <ul id="list"></ul>
-<footer><p id="foot">Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</p><nav><a href="https://github.com/EyesTechno/badgebar">GitHub</a> <a href="https://github.com/EyesTechno/badgebar/discussions">Discussions</a></nav></footer>
+<footer><p id="foot">Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</p><nav><a href="https://github.com/EyesTechno/badgebar">GitHub</a> <a href="https://github.com/EyesTechno/badgebar/discussions">Discussions</a> <select id="lang"></select></nav></footer>
 </main>
 <script type="module">
 import { ACHIEVEMENTS, TIERS, parseUser, progress } from "./progress.js";
-import { lang, t } from "./i18n.js";
+import { lang, t, TEXTS } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
 $("lead").textContent = t.lead; $("go").textContent = t.check; $("copy").textContent = t.copy; $("foot").textContent = t.foot;
@@ -143,6 +144,10 @@ function row(user, a, counts, own, rival) {
   }
   return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })));
 }
+
+for (const code of Object.keys(TEXTS)) $("lang").append(el("option", { value: code, lang: code, selected: code === lang, textContent: new Intl.DisplayNames(code, { type: "language" }).of(code) }));
+$("lang").setAttribute("aria-label", t.language);
+$("lang").onchange = () => { try { localStorage.setItem("badgebar-lang", $("lang").value); location.reload(); } catch { /* blocked storage */ } };
 
 let view = null;
 function render() {
