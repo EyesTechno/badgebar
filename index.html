@@ -157,6 +157,7 @@ $("near").onchange = $("hide").onchange = render;
 
 function start() {
   $("start").hidden = false;
+  try { $("user").value = localStorage.getItem("badgebar-last") || ""; } catch { /* blocked storage */ }
   $("list").replaceChildren(...ACHIEVEMENTS.map((a) => el("li", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how }), el("p", { textContent: t.steps(a.tiers) }))));
 }
 $("demo").onclick = () => { $("user").value = "octocat"; check("octocat"); };
@@ -187,9 +188,15 @@ async function check(input, other = "") {
     if (ACHIEVEMENTS.some((a) => isGold(a, a.auto ? counts[a.id] : own[a.id] || 0))) confetti();
     history.replaceState(null, "", "?user=" + user + (rival ? "&vs=" + rival.login : ""));
     $("copy").hidden = $("options").hidden = false;
+    return login;
   } catch (e) { if (id === run) $("status").textContent = e.message; }
 }
-$("form").onsubmit = (e) => { e.preventDefault(); check($("user").value, $("rival").value); };
+// Only a typed username is remembered, not the demo or a shared link.
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const login = await check($("user").value, $("rival").value);
+  if (login) try { localStorage.setItem("badgebar-last", login); } catch { /* blocked storage */ }
+};
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); $("status").textContent = t.copied; }
   catch { $("status").textContent = t.blocked; }
