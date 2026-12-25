@@ -1,0 +1,18 @@
+name: Wrong tier or missing achievement
+description: A number does not match what GitHub shows
+labels: [enhancement]
+body:
+  - type: input
+    id: achievement
+    attributes:
+      label: Achievement
+      placeholder: Galaxy Brain
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: What does GitHub show, and how many do you have?
+      description: A link to a public profile helps.
+    validations:
+      required: true
