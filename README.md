@@ -8,7 +8,7 @@ Type a GitHub username and get a progress bar for each achievement, with what is
 
 Add a second username to compare two people: `https://eyestechno.github.io/badgebar/?user=octocat&vs=torvalds`
 
-You can also sort by the closest achievement, hide the unlocked ones and open a tip for each one.
+You can also sort by the closest achievement, hide the unlocked ones and open a tip for each one. Under Pull Shark, a chart shows when the pull requests were merged. It counts the last 300, and says so when there are more.
 
 The page is in English, Spanish, French, Italian and Portuguese, and follows the language of your browser. You can change it at the bottom of the page.
 
