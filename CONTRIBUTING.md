@@ -1,0 +1,35 @@
+# Contributing
+
+Thanks for helping. Small changes are welcome, and nothing needs to be installed or built.
+
+## Set up
+
+1. Fork the repository and clone your fork.
+2. Serve the folder with `python3 -m http.server` and open http://localhost:8000.
+3. Run `npm test` with Node.js 22 or later.
+
+## Where things are
+
+| File | What it holds |
+| --- | --- |
+| `progress.js` | Achievements, tiers and the progress maths |
+| `i18n.js` | Texts and tips in each language |
+| `index.html` | The page, its styles and the calls to GitHub's API |
+
+## Changing a tier
+
+GitHub does not publish its thresholds. Say in the pull request how you know the number, for example a public profile that shows it.
+
+## Adding a language
+
+1. Copy the `en` texts in `i18n.js` and translate them.
+2. Add the new language to `TEXTS`.
+3. Run `npm test`. It fails if a text or a tip is missing.
+
+The language selector picks it up by itself.
+
+## Before you open a pull request
+
+- `npm test` passes.
+- The page works at 360 px wide, in light and in dark mode.
+- One change per pull request.
