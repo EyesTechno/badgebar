@@ -49,6 +49,7 @@ li .versus { color: var(--ink); font-weight: 700; }
 .bar { height: 14px; border-radius: 7px; background: var(--track); margin: 12px 0 6px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--hot); border-radius: 7px; transition: width .3s; }
 footer { margin-top: 32px; }
+footer nav a { display: inline-block; padding: 12px 16px 12px 0; }
 a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 </style>
@@ -64,7 +65,7 @@ a { color: inherit; }
 <p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label><label><input type="checkbox" id="hide"> <span id="hide-text"></span></label></p>
 <section id="start" hidden><p id="intro"></p><button id="demo" type="button"></button></section>
 <ul id="list"></ul>
-<footer id="foot">Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</footer>
+<footer><p id="foot">Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</p><nav><a href="https://github.com/EyesTechno/badgebar">GitHub</a> <a href="https://github.com/EyesTechno/badgebar/discussions">Discussions</a></nav></footer>
 </main>
 <script type="module">
 import { ACHIEVEMENTS, TIERS, parseUser, progress } from "./progress.js";
