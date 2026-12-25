@@ -13,6 +13,7 @@ const en = {
   left: (percent, n, tier) => `${percent}%, ${n} to go${tier && ` for ${tier}`}`,
   progress: (user) => `Progress for ${user}`,
   count: (name) => `${name} count`,
+  total: (n, all) => `${n} of ${all} unlocked`,
   how: {},
 };
 
@@ -30,6 +31,7 @@ const es = {
   left: (percent, n, tier) => `${percent}%, te ${n === 1 ? "falta" : "faltan"} ${n}${tier && ` para ${tier}`}`,
   progress: (user) => `Progreso de ${user}`,
   count: (name) => `Cantidad de ${name}`,
+  total: (n, all) => `${n} de ${all} conseguidos`,
   how: {
     "pull-shark": "Consigue que se fusionen tus pull requests",
     starstruck: "Consigue estrellas en un solo repositorio",
