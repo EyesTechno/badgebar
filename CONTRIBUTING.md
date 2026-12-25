@@ -18,6 +18,7 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 | `i18n.js` | Texts and tips in each language |
 | `index.html` | The page and its styles |
 | `app.js` | What the page does |
+| `history.js`, `chart.js` | The daily snapshots and the chart that shows them |
 | `github.js` | The calls to GitHub's API |
 | `storage.js` | What the browser keeps |
 | `dom.js` | Small helpers to build the page |

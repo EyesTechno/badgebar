@@ -1,9 +1,11 @@
 import { ACHIEVEMENTS, TIERS, parseUser, progress } from "./progress.js";
 import { conflicts, fromFile, hasCounts, toFile } from "./counts.js";
+import { lineChart } from "./chart.js";
 import { $, confetti, el } from "./dom.js";
 import { load } from "./github.js";
+import { addDay, dayOf, mergeHistory, points } from "./history.js";
 import { lang, t, TEXTS } from "./i18n.js";
-import { read, readAll, save } from "./storage.js";
+import { forget, isAbout, read, readAll, readAllHistory, readHistory, save, saveHistory } from "./storage.js";
 
 document.documentElement.lang = lang;
 $("lead").textContent = t.lead; $("go").textContent = t.check; $("copy").textContent = t.copy; $("foot").textContent = t.foot;
@@ -20,7 +22,10 @@ function row(user, a, counts, own, rival) {
   const medal = el("span", { className: "medal", hidden: true, role: "img", ariaLabel: t.tiers.Gold });
   const fill = el("i"), text = el("p"), bar = el("div", { className: "bar" }, fill);
   bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", a.name);
+  const line = el("div"), trend = el("details", {}, el("summary", { textContent: t.history }), line);
   const draw = (n) => {
+    const days = a.tiers.length > 1 ? points(view.history, a.id) : [];
+    trend.hidden = !days.length; line.replaceChildren(...(days.length ? lineChart(days) : []));
     const p = progress(a.tiers, n), tier = a.tiers.length > 1;
     bar.classList.toggle("gold", isGold(a, n)); medal.hidden = !isGold(a, n);
     fill.style.width = p.percent + "%"; bar.setAttribute("aria-valuenow", p.percent);
@@ -34,7 +39,7 @@ function row(user, a, counts, own, rival) {
     value = el("input", once ? { type: "checkbox", checked: own[a.id] > 0 } : { type: "number", min: 0, step: 1, inputMode: "numeric", placeholder: "0", value: own[a.id] || "" });
     value.setAttribute("aria-label", once ? a.name : t.count(a.name));
     if (!once) value.onchange = () => { value.value = own[a.id] || ""; };
-    value.oninput = () => { const before = isGold(a, own[a.id] || 0); own[a.id] = once ? +value.checked : Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(+value.value || 0))); save(user, own); draw(own[a.id]); total(counts, own); showClear(own); if (!before && isGold(a, own[a.id])) confetti(); };
+    value.oninput = () => { const before = isGold(a, own[a.id] || 0); own[a.id] = once ? +value.checked : Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(+value.value || 0))); save(user, own); view.kept = true; record(); draw(own[a.id]); total(counts, own); showClear(); if (!before && isGold(a, own[a.id])) confetti(); };
   }
   draw(a.auto ? counts[a.id] : own[a.id] || 0);
   const versus = el("p", { className: "versus" });
@@ -42,23 +47,32 @@ function row(user, a, counts, own, rival) {
     const other = rival.counts[a.id], gap = counts[a.id] - other;
     versus.textContent = `vs ${rival.login}: ${other.toLocaleString(lang)} (${gap > 0 ? "+" : ""}${gap.toLocaleString(lang)})`;
   }
-  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })));
+  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })), trend);
 }
 
 for (const code of Object.keys(TEXTS)) $("lang").append(el("option", { value: code, lang: code, selected: code === lang, textContent: new Intl.DisplayNames(code, { type: "language" }).of(code) }));
 $("lang").setAttribute("aria-label", t.language);
 $("lang").onchange = () => { try { localStorage.setItem("badgebar-lang", $("lang").value); location.reload(); } catch { /* blocked storage */ } };
 
-const showClear = (own) => { $("clear").hidden = !hasCounts(own); };
+const showClear = () => { $("clear").hidden = !hasCounts(view.own) && !view.history.length; };
 $("clear").textContent = t.clear;
 $("clear").onclick = () => {
   if (!confirm(t.clearAsk)) return;
-  save(view.user, view.own = {});
+  forget(view.user);
+  Object.assign(view, { own: {}, history: [], kept: false });
   render();
   $("user").focus();
 };
 
 let view = null;
+
+// Saves today's numbers of the users that matter here: typed in the form, or with counts or history already.
+function record() {
+  if (!view.kept) return;
+  view.history = addDay(readHistory(view.user), dayOf(new Date()), { ...view.own, ...view.counts });
+  saveHistory(view.user, view.history);
+}
+
 function render() {
   const { user, counts, own, rival } = view, amount = (a) => (a.auto ? counts[a.id] : own[a.id] || 0);
   const list = ACHIEVEMENTS.filter((a) => !$("hide").checked || amount(a) < a.tiers[0]);
@@ -66,7 +80,7 @@ function render() {
   if ($("near").checked) list.sort((a, b) => rank(b) - rank(a));
   $("list").replaceChildren(...list.map((a) => row(user, a, counts, own, rival)));
   total(counts, own);
-  showClear(own);
+  showClear();
 }
 $("near").onchange = $("hide").onchange = render;
 
@@ -85,7 +99,7 @@ function start() {
 $("demo").onclick = () => { $("user").value = "octocat"; check("octocat"); $("status").focus(); };
 
 let run = 0;
-async function check(input, other = "", add = true) {
+async function check(input, other = "", { add = true, typed = false } = {}) {
   const user = parseUser(input), second = parseUser(other), id = ++run;
   reset();
   if (!user || (other.trim() && !second)) { $("status").textContent = t.invalid; return; }
@@ -96,22 +110,19 @@ async function check(input, other = "", add = true) {
     if (id !== run) return;
     $("status").textContent = t.progress(login);
     document.title = login + (rival ? " vs " + rival.login : "") + " | BadgeBar";
-    const own = read(user);
-    view = { user, counts, own, rival };
+    // Only a typed username is remembered, not the demo or a shared link.
+    if (typed) try { localStorage.setItem("badgebar-last", login); } catch { /* blocked storage */ }
+    const own = read(user), past = readHistory(user);
+    view = { user, counts, own, rival, history: past, kept: typed || hasCounts(own) || past.length > 0 };
+    record();
     render();
     if (ACHIEVEMENTS.some((a) => isGold(a, a.auto ? counts[a.id] : own[a.id] || 0))) confetti();
     const link = "?user=" + user + (rival ? "&vs=" + rival.login : "");
     if (link !== location.search) history[add ? "pushState" : "replaceState"](null, "", link);
     $("copy").hidden = $("options").hidden = false;
-    return login;
   } catch (e) { if (id === run) $("status").textContent = e.message; }
 }
-// Only a typed username is remembered, not the demo or a shared link.
-$("form").onsubmit = async (e) => {
-  e.preventDefault();
-  const login = await check($("user").value, $("rival").value);
-  if (login) try { localStorage.setItem("badgebar-last", login); } catch { /* blocked storage */ }
-};
+$("form").onsubmit = (e) => { e.preventDefault(); check($("user").value, $("rival").value, { typed: true }); };
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); $("status").textContent = t.copied; }
   catch { $("status").textContent = t.blocked; }
@@ -124,10 +135,10 @@ function savedUsers() {
   return Object.fromEntries(Object.entries(users).filter(([, own]) => hasCounts(own)));
 }
 $("save").onclick = () => {
-  const users = savedUsers();
-  $("move-status").textContent = Object.keys(users).length ? "" : t.none;
-  if (!Object.keys(users).length) return;
-  const url = URL.createObjectURL(new Blob([toFile(users)], { type: "application/json" }));
+  const users = savedUsers(), past = readAllHistory(), any = Object.keys(users).length + Object.keys(past).length > 0;
+  $("move-status").textContent = any ? "" : t.none;
+  if (!any) return;
+  const url = URL.createObjectURL(new Blob([toFile(users, past)], { type: "application/json" }));
   el("a", { href: url, download: "badgebar-counts.json" }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 };
@@ -135,21 +146,21 @@ $("load").onclick = () => $("file").click();
 $("file").onchange = async () => {
   const file = $("file").files[0];
   if (!file) return;
-  const found = file.size < 1e6 ? fromFile(await file.text().catch(() => "")) : null;
+  const found = file.size < 1e6 ? fromFile(await file.text().catch(() => ""), dayOf(new Date())) : null;
   $("file").value = "";
   if (!found) { $("move-status").textContent = t.badFile; return; }
-  const saved = savedUsers(), changed = conflicts(saved, found.users), names = Object.keys(found.users);
+  const saved = savedUsers(), changed = conflicts(saved, found.users), names = [...new Set([...Object.keys(found.users), ...Object.keys(found.history)])];
   $("move-status").textContent = "";
   if (changed.length && !confirm(t.loadAsk(changed.join(", ")))) return;
-  const kept = names.map((user) => save(user, { ...saved[user], ...found.users[user] })).every(Boolean);
-  if (view) { view.own = { ...view.own, ...found.users[view.user.toLowerCase()] }; if (!$("options").hidden) render(); }
+  const kept = names.map((user) => (!found.users[user] || save(user, { ...saved[user], ...found.users[user] })) && (!found.history[user] || saveHistory(user, mergeHistory(readHistory(user), found.history[user])))).every(Boolean);
+  if (view) { view.own = { ...view.own, ...found.users[view.user.toLowerCase()] }; view.kept ||= names.includes(view.user.toLowerCase()); record(); if (!$("options").hidden) render(); }
   $("move-status").textContent = kept ? t.loaded(names.join(", ")) + (found.skipped ? " " + t.skipped : "") : t.notSaved;
 };
 
 // Another tab changed the counts of this user: show them, so the next edit here does not undo them.
 addEventListener("storage", (e) => {
-  if (!view || (e.key !== null && e.key !== "badgebar:" + view.user.toLowerCase())) return;
-  view.own = read(view.user);
+  if (!view || !isAbout(e.key, view.user)) return;
+  view.own = read(view.user); view.history = readHistory(view.user);
   if (!$("options").hidden) render();
 });
 
@@ -157,7 +168,7 @@ addEventListener("storage", (e) => {
 function open() {
   const query = new URLSearchParams(location.search), user = query.get("user") || "", rival = query.get("vs") || "";
   $("user").value = user; $("rival").value = rival;
-  if (user) check(user, rival, false);
+  if (user) check(user, rival, { add: false });
   else start();
 }
 addEventListener("popstate", open);
