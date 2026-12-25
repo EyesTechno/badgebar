@@ -140,8 +140,9 @@ function row(user, a, counts, own, rival) {
   if (a.auto) value = el("a", { className: "count", href: a.id === "pull-shark" ? `https://github.com/search?type=pullrequests&q=${encodeURIComponent(`author:${user} is:pr is:merged`)}` : `https://github.com/${user}?tab=repositories&sort=stargazers`, ariaLabel: `${a.name}: ${counts[a.id].toLocaleString(lang)}, GitHub`, textContent: counts[a.id].toLocaleString(lang) });
   else {
     const once = a.tiers.length === 1;
-    value = el("input", once ? { type: "checkbox", checked: own[a.id] > 0 } : { type: "number", min: 0, value: own[a.id] || 0 });
+    value = el("input", once ? { type: "checkbox", checked: own[a.id] > 0 } : { type: "number", min: 0, step: 1, inputMode: "numeric", placeholder: "0", value: own[a.id] || "" });
     value.setAttribute("aria-label", once ? a.name : t.count(a.name));
+    if (!once) value.onchange = () => { value.value = own[a.id] || ""; };
     value.oninput = () => { const before = isGold(a, own[a.id] || 0); own[a.id] = once ? +value.checked : Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(+value.value || 0))); save(user, own); draw(own[a.id]); total(counts, own); showClear(own); if (!before && isGold(a, own[a.id])) confetti(); };
   }
   draw(a.auto ? counts[a.id] : own[a.id] || 0);
