@@ -33,6 +33,13 @@ test("shows the progress of a typed user and links to it", async ({ page }) => {
   await expect(page).toHaveURL(/\?user=octocat$/);
 });
 
+test("keeps the keyboard in place when the demo button goes away", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try it with octocat" }).press("Enter");
+  await expect(page.locator("#status")).toHaveText("Progress for octocat");
+  await expect(page.locator("#status")).toBeFocused();
+});
+
 test("compares two users from a link", async ({ page }) => {
   await page.goto("/?user=octocat&vs=hubot");
   await expect(item(page, "Pull Shark")).toContainText("vs hubot: 12 (+8)");
