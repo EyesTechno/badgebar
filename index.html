@@ -34,6 +34,8 @@ h2 { font-size: 20px; margin: 0; }
 li p, footer { color: var(--soft); margin: 0; font-size: 15px; }
 li input { flex: none; width: 92px; height: 44px; text-align: center; }
 li input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--hot); cursor: pointer; }
+details { margin-top: 6px; font-size: 15px; }
+summary { width: fit-content; padding: 8px 0; cursor: pointer; }
 .count { font-size: 24px; font-weight: 800; }
 .bar { height: 14px; border-radius: 7px; background: var(--track); margin: 12px 0 6px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--hot); border-radius: 7px; transition: width .3s; }
@@ -96,7 +98,7 @@ function row(user, a, counts, own) {
     value.oninput = () => { own[a.id] = once ? +value.checked : Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); total(counts, own); };
   }
   draw(a.auto ? counts[a.id] : own[a.id] || 0);
-  return el("li", {}, el("header", {}, el("div", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text);
+  return el("li", {}, el("header", {}, el("div", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })));
 }
 
 let view = null;
