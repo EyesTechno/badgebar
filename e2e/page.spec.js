@@ -70,7 +70,7 @@ test("keeps the typed counts and clears them", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
   page.on("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Clear my counts" }).click();
+  await page.getByRole("button", { name: "Clear my counts and history" }).click();
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("");
 });
 
@@ -93,6 +93,15 @@ test("moves the typed counts to another device", async ({ page }) => {
   await (await chooser).setFiles({ name: "counts.json", mimeType: "application/json", buffer: Buffer.from(text) });
   await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat.");
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
+});
+
+test("moves the history to another device", async ({ page }) => {
+  await page.goto("/?user=octocat");
+  await page.getByText("Move my counts to another device").click();
+  await loadFile(page, JSON.stringify({ badgebar: 1, counts: {}, history: { octocat: [{ day: "2026-01-05", counts: { "pull-shark": 4 } }] } }));
+  await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat.");
+  await item(page, "Pull Shark").locator("summary", { hasText: "History" }).click();
+  await expect(item(page, "Pull Shark").getByRole("img", { name: /^From 4 on Jan 5, 2026 to 20 on / })).toBeVisible();
 });
 
 test("asks before a file replaces counts", async ({ page }) => {
@@ -123,6 +132,35 @@ test("survives broken files and broken saved counts", async ({ page }) => {
   await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat. Some values were not valid and were left out.");
   await expect(page.getByRole("checkbox", { name: "YOLO" })).toBeChecked();
   await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("");
+});
+
+test("draws the history of the saved days", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const day = (back) => { const d = new Date(); d.setDate(d.getDate() - back); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"); };
+    localStorage.setItem("badgebar-history:octocat", JSON.stringify([{ day: day(9), counts: { "pull-shark": 4 } }, { day: day(3), counts: { "pull-shark": 9 } }]));
+  });
+  await page.goto("/?user=octocat");
+  await item(page, "Pull Shark").locator("summary", { hasText: "History" }).click();
+  await expect(item(page, "Pull Shark").getByRole("img", { name: /^From 4 on .* to 20 on / })).toBeVisible();
+  await expect(item(page, "Pull Shark").locator("circle")).toHaveCount(3);
+  await item(page, "Starstruck").locator("summary", { hasText: "History" }).click();
+  await expect(item(page, "Starstruck")).toContainText("History starts on");
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Clear my counts and history" }).click();
+  await expect(item(page, "Pull Shark").locator("summary", { hasText: "History" })).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem("badgebar-history:octocat"))).toBeNull();
+});
+
+test("keeps history only for users typed in the form or with counts", async ({ page }) => {
+  const saved = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("badgebar-history:")));
+  await page.goto("/?user=octocat");
+  await expect(page.locator("#status")).toHaveText("Progress for octocat");
+  expect(await saved()).toEqual([]);
+  await page.getByLabel("GitHub username").fill("hubot");
+  await page.getByRole("button", { name: "See my progress" }).click();
+  await expect(page.locator("#status")).toHaveText("Progress for hubot");
+  expect(await saved()).toEqual(["badgebar-history:hubot"]);
 });
 
 test("shows the count it saved when a typed one is not valid", async ({ page }) => {

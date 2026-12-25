@@ -20,7 +20,8 @@ The page is in English, Spanish, French, Italian and Portuguese, and follows the
 | Pair Extraordinaire, Galaxy Brain, Quickdraw, YOLO, Public Sponsor, Finishing Touch | You type your count |
 
 - It only counts public activity.
-- The counts you type, your last username and your language stay in your browser.
+- Each day you check your progress, the page saves that day's numbers and draws them as a chart. The history starts on your first visit: nothing before that is made up.
+- The counts you type, that history, your last username and your language stay in your browser.
 - To move your counts to another device, save them to a file at the bottom of the page and load it there.
 - No login, no token, no tracking.
 - GitHub limits how many checks you can make without logging in, so answers are kept for 10 minutes in the same tab.

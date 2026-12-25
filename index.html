@@ -42,6 +42,11 @@ li input { flex: none; width: 92px; height: 44px; text-align: center; }
 li input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--hot); cursor: pointer; }
 details { margin-top: 6px; font-size: 15px; }
 summary { width: fit-content; padding: 8px 0; cursor: pointer; }
+.chart { display: block; width: 100%; max-width: 480px; margin: 4px 0; }
+.chart text { font-size: 12px; fill: var(--soft); }
+.chart .grid { stroke: var(--track); stroke-width: 1; }
+.chart polyline { fill: none; stroke: var(--hot); stroke-width: 2; stroke-linejoin: round; }
+.chart circle { fill: var(--hot); }
 li .versus { color: var(--ink); font-weight: 700; }
 .bar.gold i { background: light-dark(#c98a00, #ffcc33); }
 .medal { display: inline-block; position: relative; width: 18px; height: 18px; border: 3px solid #c98a00; border-radius: 50%; background: #ffcc33; vertical-align: -2px; }
