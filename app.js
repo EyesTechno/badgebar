@@ -1,9 +1,9 @@
 import { ACHIEVEMENTS, TIERS, parseUser, progress } from "./progress.js";
 import { conflicts, fromFile, hasCounts, toFile } from "./counts.js";
-import { barChart, lineChart } from "./chart.js";
+import { barChart, lineChart, showDay } from "./chart.js";
 import { $, confetti, el } from "./dom.js";
 import { load, merged } from "./github.js";
-import { addDay, dayOf, mergeHistory, points } from "./history.js";
+import { addDay, dayOf, estimate, mergeHistory, points } from "./history.js";
 import { lang, t, TEXTS } from "./i18n.js";
 import { forget, isAbout, read, readAll, readAllGoals, readAllHistory, readGoals, readHistory, save, saveGoals, saveHistory } from "./storage.js";
 import { timeline } from "./timeline.js";
@@ -20,7 +20,7 @@ function total(counts, own) {
 const isGold = (a, n) => a.tiers.length > 1 && n >= a.tiers.at(-1);
 
 // The tier someone wants to reach: a line with its own small bar, and the list to choose it from.
-function goalFor(a) {
+function goalFor(a, redraw) {
   const fill = el("i"), bar = el("div", { className: "bar thin" }, fill), text = el("p"), line = el("div", { className: "goal" }, text, bar);
   bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", t.goalFor(a.name));
   const pick = el("select", { ariaLabel: t.goalFor(a.name) }, el("option", { value: "", textContent: t.goalNone }), ...a.tiers.map((n, i) => el("option", { value: i, textContent: `${t.tiers[TIERS[i]]} (${n.toLocaleString(lang)})` })));
@@ -36,7 +36,7 @@ function goalFor(a) {
   };
   pick.onchange = () => {
     if (pick.value === "") delete view.goals[a.id]; else view.goals[a.id] = +pick.value;
-    saveGoals(view.user, view.goals); view.kept = true; record(); showClear(); draw(last);
+    saveGoals(view.user, view.goals); view.kept = true; record(); showClear(); redraw(last);
   };
   return { line, choose: el("details", {}, el("summary", { textContent: t.goal }), pick), draw };
 }
@@ -64,11 +64,14 @@ function row(user, a, counts, own, rival) {
   const fill = el("i"), text = el("p"), bar = el("div", { className: "bar" }, fill);
   bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", a.name);
   const line = el("div"), trend = el("details", {}, el("summary", { textContent: t.history }), line);
-  const goal = a.tiers.length > 1 ? goalFor(a) : null;
+  const goal = a.tiers.length > 1 ? goalFor(a, (n) => draw(n)) : null, guess = el("p");
   const draw = (n) => {
     goal?.draw(n);
     const days = a.tiers.length > 1 ? points(view.history, a.id) : [];
     trend.hidden = !days.length; line.replaceChildren(...(days.length ? lineChart(days) : []));
+    // Towards the goal if there is one still to reach, or else the next tier.
+    const chosen = view.goals[a.id], level = n < a.tiers[chosen] ? chosen : a.tiers.findIndex((tier) => n < tier), day = days.length && level >= 0 ? estimate(days, a.tiers[level]) : null;
+    guess.hidden = !day; guess.textContent = day ? t.estimate(t.tiers[TIERS[level]].toLowerCase(), showDay(day)) : "";
     const p = progress(a.tiers, n), tier = a.tiers.length > 1;
     bar.classList.toggle("gold", isGold(a, n)); medal.hidden = !isGold(a, n);
     fill.style.width = p.percent + "%"; bar.setAttribute("aria-valuenow", p.percent);
@@ -90,7 +93,7 @@ function row(user, a, counts, own, rival) {
     const other = rival.counts[a.id], gap = counts[a.id] - other;
     versus.textContent = `vs ${rival.login}: ${other.toLocaleString(lang)} (${gap > 0 ? "+" : ""}${gap.toLocaleString(lang)})`;
   }
-  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, ...(goal ? [goal.line] : []), versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })), ...(goal ? [goal.choose] : []), trend, ...(a.id === "pull-shark" && counts[a.id] ? [mergedOverTime(user)] : []));
+  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, ...(goal ? [goal.line] : []), guess, versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })), ...(goal ? [goal.choose] : []), trend, ...(a.id === "pull-shark" && counts[a.id] ? [mergedOverTime(user)] : []));
 }
 
 for (const code of Object.keys(TEXTS)) $("lang").append(el("option", { value: code, lang: code, selected: code === lang, textContent: new Intl.DisplayNames(code, { type: "language" }).of(code) }));

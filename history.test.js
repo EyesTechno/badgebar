@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MAX_DAYS, addDay, cleanHistory, dayOf, mergeHistory, points } from "./history.js";
+import { MAX_DAYS, addDay, cleanHistory, dayOf, estimate, mergeHistory, points } from "./history.js";
 
 const snap = (day, pair) => ({ day, counts: { pair } });
 
@@ -30,4 +30,21 @@ test("merging fills gaps without replacing a saved day", () => {
 
 test("a chart starts on the first day with a count", () => {
   assert.deepEqual(points([{ day: "2026-12-23", counts: { yolo: 1 } }, snap("2026-12-24", 3)], "pair"), [{ day: "2026-12-24", n: 3 }]);
+});
+
+test("estimates when a target is reached at the recent pace", () => {
+  const at = (...list) => list.map(([day, n]) => ({ day, n }));
+  assert.equal(estimate(at(["2026-12-05", 10], ["2026-12-10", 11], ["2026-12-25", 20]), 30), "2027-01-14");
+  // Only the last 30 days count.
+  assert.equal(estimate(at(["2026-01-01", 0], ["2026-12-05", 10], ["2026-12-10", 11], ["2026-12-25", 20]), 30), "2027-01-14");
+});
+
+test("gives no estimate without enough to go on", () => {
+  const at = (...list) => list.map(([day, n]) => ({ day, n }));
+  assert.equal(estimate(at(["2026-12-05", 10], ["2026-12-25", 20]), 30), null);
+  assert.equal(estimate(at(["2026-12-20", 10], ["2026-12-21", 11], ["2026-12-25", 20]), 30), null);
+  assert.equal(estimate(at(["2026-12-05", 20], ["2026-12-10", 20], ["2026-12-25", 20]), 30), null);
+  assert.equal(estimate(at(["2026-12-05", 10], ["2026-12-10", 30], ["2026-12-25", 20]), 30), null);
+  assert.equal(estimate(at(["2026-12-05", 10], ["2026-12-10", 11], ["2026-12-25", 20]), 20), null);
+  assert.equal(estimate(at(["2026-12-05", 10], ["2026-12-10", 10], ["2026-12-25", 11]), 1024), null);
 });
