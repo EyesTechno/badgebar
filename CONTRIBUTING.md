@@ -7,7 +7,7 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 1. Fork the repository and clone your fork.
 2. Serve the folder with `python3 -m http.server` and open http://localhost:8000.
 3. Run `npm test` with Node.js 22 or later.
-4. To test the page in a browser, run `npm install`, `npx playwright install chromium` and `npm run test:page`.
+4. To test the page in a browser, run `npm install`, `npx playwright install` and `npm run test:page`.
 
 ## Where things are
 
