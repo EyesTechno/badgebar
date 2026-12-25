@@ -28,7 +28,7 @@ form button { background: var(--ink); color: var(--bg); font-weight: 700; cursor
 #options label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: 20px; cursor: pointer; }
 #options input { width: 22px; height: 22px; accent-color: var(--hot); }
 #demo { margin-bottom: 24px; cursor: pointer; }
-#copy { height: 44px; margin-bottom: 20px; cursor: pointer; }
+#copy, #image { height: 44px; margin-bottom: 20px; cursor: pointer; }
 #clear { margin-top: 20px; cursor: pointer; }
 #move { margin-top: 24px; }
 #move p { color: var(--soft); margin: 0 0 12px; }
@@ -76,6 +76,7 @@ a { color: inherit; }
 <form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><input id="rival" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="go">See my progress</button></form>
 <p id="status" role="status" tabindex="-1"></p>
 <button id="copy" type="button" hidden>Copy link</button>
+<button id="image" type="button" hidden></button>
 <p id="total"></p>
 <p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label><label><input type="checkbox" id="hide"> <span id="hide-text"></span></label></p>
 <section id="start" hidden><p id="intro"></p><button id="demo" type="button"></button></section>

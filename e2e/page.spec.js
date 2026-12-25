@@ -233,6 +233,18 @@ test("loads the merged pull requests only when asked", async ({ page }) => {
   expect(asked).toHaveLength(4);
 });
 
+test("downloads an image of the progress", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Download image" })).toBeHidden();
+  await page.goto("/?user=octocat");
+  const waiting = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download image" }).click();
+  const file = await waiting, png = await readFile(await file.path());
+  expect(file.suggestedFilename()).toBe("badgebar-octocat.png");
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
 test("shows the count it saved when a typed one is not valid", async ({ page }) => {
   await page.goto("/?user=octocat");
   const count = page.getByLabel("Galaxy Brain count");

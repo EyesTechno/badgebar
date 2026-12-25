@@ -12,3 +12,9 @@ export function confetti() {
   document.body.append(box);
   setTimeout(() => box.remove(), 3200);
 }
+
+export function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  el("a", { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
