@@ -178,7 +178,14 @@ function render() {
 }
 $("near").onchange = $("hide").onchange = render;
 
+function reset() {
+  $("list").replaceChildren(); $("start").hidden = $("clear").hidden = $("copy").hidden = $("options").hidden = true;
+  $("total").textContent = $("status").textContent = ""; document.title = "BadgeBar";
+}
+
 function start() {
+  run++;
+  reset();
   $("start").hidden = false;
   try { $("user").value = localStorage.getItem("badgebar-last") || ""; } catch { /* blocked storage */ }
   $("list").replaceChildren(...ACHIEVEMENTS.map((a) => el("li", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how }), el("p", { textContent: t.steps(a.tiers) }))));
@@ -195,9 +202,9 @@ async function load(user) {
 }
 
 let run = 0;
-async function check(input, other = "") {
+async function check(input, other = "", add = true) {
   const user = parseUser(input), second = parseUser(other), id = ++run;
-  $("list").replaceChildren(); $("start").hidden = true; $("clear").hidden = $("copy").hidden = $("options").hidden = true; $("total").textContent = ""; document.title = "BadgeBar";
+  reset();
   if (!user || (other.trim() && !second)) { $("status").textContent = t.invalid; return; }
   $("status").textContent = t.checking;
   try {
@@ -210,7 +217,8 @@ async function check(input, other = "") {
     view = { user, counts, own, rival };
     render();
     if (ACHIEVEMENTS.some((a) => isGold(a, a.auto ? counts[a.id] : own[a.id] || 0))) confetti();
-    history.replaceState(null, "", "?user=" + user + (rival ? "&vs=" + rival.login : ""));
+    const link = "?user=" + user + (rival ? "&vs=" + rival.login : "");
+    if (link !== location.search) history[add ? "pushState" : "replaceState"](null, "", link);
     $("copy").hidden = $("options").hidden = false;
     return login;
   } catch (e) { if (id === run) $("status").textContent = e.message; }
@@ -263,10 +271,15 @@ addEventListener("storage", (e) => {
   view.own = read(view.user);
   if (!$("options").hidden) render();
 });
-const first = new URLSearchParams(location.search).get("user");
-const vs = new URLSearchParams(location.search).get("vs") || "";
-if (first) { $("user").value = first; $("rival").value = vs; check(first, vs); }
-else start();
+// Shows what the address says, when the page opens and with the browser's back and forward buttons.
+function open() {
+  const query = new URLSearchParams(location.search), user = query.get("user") || "", rival = query.get("vs") || "";
+  $("user").value = user; $("rival").value = rival;
+  if (user) check(user, rival, false);
+  else start();
+}
+addEventListener("popstate", open);
+open();
 </script>
 </body>
 </html>
