@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 
 // GitHub's API is faked, so the tests never touch the network or its request limit.
@@ -26,7 +27,7 @@ test("shows the progress of a typed user and links to it", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("GitHub username").fill("@octocat");
   await page.getByRole("button", { name: "See my progress" }).click();
-  await expect(page.getByRole("status")).toHaveText("Progress for octocat");
+  await expect(page.locator("#status")).toHaveText("Progress for octocat");
   await expect(item(page, "Pull Shark")).toContainText("Bronze unlocked. 15%, 108 to go for silver");
   await expect(page).toHaveURL(/\?user=octocat$/);
 });
@@ -48,6 +49,57 @@ test("keeps the typed counts and clears them", async ({ page }) => {
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("0");
 });
 
+const loadFile = async (page, text) => page.locator("#file").setInputFiles({ name: "counts.json", mimeType: "application/json", buffer: Buffer.from(text) });
+
+test("moves the typed counts to another device", async ({ page }) => {
+  await page.goto("/?user=octocat");
+  await page.getByLabel("Galaxy Brain count").fill("8");
+  await page.getByText("Move my counts to another device").click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save to a file" }).click();
+  const text = await readFile(await (await download).path(), "utf8");
+
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("0");
+  await page.getByText("Move my counts to another device").click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Load a file" }).click();
+  await (await chooser).setFiles({ name: "counts.json", mimeType: "application/json", buffer: Buffer.from(text) });
+  await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat.");
+  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
+});
+
+test("asks before a file replaces counts", async ({ page }) => {
+  await page.goto("/?user=octocat");
+  await page.getByLabel("Galaxy Brain count").fill("8");
+  await page.getByText("Move my counts to another device").click();
+  const text = JSON.stringify({ badgebar: 1, counts: { octocat: { "galaxy-brain": 2, pair: 5 } } });
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await loadFile(page, text);
+  await expect(page.locator("#file")).toHaveValue("");
+  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("0");
+  page.once("dialog", (dialog) => { expect(dialog.message()).toContain("octocat"); dialog.accept(); });
+  await loadFile(page, text);
+  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("2");
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("5");
+});
+
+test("survives broken files and broken saved counts", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("badgebar:octocat", '{"pair":"<b>","galaxy-brain":2,"nope":1}'));
+  await page.goto("/?user=octocat");
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("0");
+  await page.getByText("Move my counts to another device").click();
+  await loadFile(page, "{ not json");
+  await expect(page.locator("#move-status")).toHaveText("That file has no BadgeBar counts.");
+  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("2");
+  await loadFile(page, JSON.stringify({ badgebar: 1, counts: { octocat: { yolo: 1, pair: -4, nope: 3 } } }));
+  await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat. Some values were not valid and were left out.");
+  await expect(page.getByRole("checkbox", { name: "YOLO" })).toBeChecked();
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("0");
+});
+
 test("hides the unlocked achievements", async ({ page }) => {
   await page.goto("/?user=octocat");
   await page.getByLabel("Hide unlocked").check();
@@ -57,9 +109,9 @@ test("hides the unlocked achievements", async ({ page }) => {
 
 test("explains invalid and missing users", async ({ page }) => {
   await page.goto("/?user=not--valid");
-  await expect(page.getByRole("status")).toHaveText("Type a valid GitHub username.");
+  await expect(page.locator("#status")).toHaveText("Type a valid GitHub username.");
   await page.goto("/?user=nobody");
-  await expect(page.getByRole("status")).toHaveText("That user does not exist.");
+  await expect(page.locator("#status")).toHaveText("That user does not exist.");
 });
 
 test("changes the language and remembers it", async ({ page }) => {
