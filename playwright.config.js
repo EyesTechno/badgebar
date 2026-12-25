@@ -8,5 +8,5 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "narrow", use: { ...devices["Desktop Chrome"], viewport: { width: 360, height: 740 } } },
   ],
-  webServer: { command: "python3 -m http.server 8123", url: "http://localhost:8123", reuseExistingServer: !process.env.CI },
+  webServer: { command: "node e2e/server.js", url: "http://localhost:8123", reuseExistingServer: !process.env.CI },
 });
