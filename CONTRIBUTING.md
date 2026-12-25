@@ -16,7 +16,11 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 | `progress.js` | Achievements, tiers and the progress maths |
 | `counts.js` | Checks for the typed counts and the file that moves them |
 | `i18n.js` | Texts and tips in each language |
-| `index.html` | The page, its styles and the calls to GitHub's API |
+| `index.html` | The page and its styles |
+| `app.js` | What the page does |
+| `github.js` | The calls to GitHub's API |
+| `storage.js` | What the browser keeps |
+| `dom.js` | Small helpers to build the page |
 | `e2e/` | Browser tests, with GitHub's API faked |
 
 ## Changing a tier
