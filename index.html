@@ -36,25 +36,29 @@ a { color: inherit; }
 <body>
 <main>
 <h1>BadgeBar</h1>
-<p>See how close you are to your next GitHub achievement.</p>
-<form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Check</button></form>
+<p id="lead">See how close you are to your next GitHub achievement.</p>
+<form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="go">Check</button></form>
 <p id="status" role="status"></p>
 <button id="copy" type="button" hidden>Copy link</button>
 <ul id="list"></ul>
-<footer>Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</footer>
+<footer id="foot">Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</footer>
 </main>
 <script type="module">
 import { ACHIEVEMENTS, TIERS, parseUser, progress } from "./progress.js";
+import { lang, t } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
+document.documentElement.lang = lang;
+$("lead").textContent = t.lead; $("go").textContent = t.check; $("copy").textContent = t.copy; $("foot").textContent = t.foot;
+$("user").placeholder = t.user; $("user").setAttribute("aria-label", t.user);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const read = (user) => { try { return JSON.parse(localStorage.getItem("badgebar:" + user.toLowerCase())) || {}; } catch { return {}; } };
 const save = (user, data) => { try { localStorage.setItem("badgebar:" + user.toLowerCase(), JSON.stringify(data)); } catch { /* private mode */ } };
 
 async function api(path) {
-  const r = await fetch("https://api.github.com/" + path, { headers: { Accept: "application/vnd.github+json" } }).catch(() => { throw new Error("Could not reach GitHub. Check your connection."); });
-  if (r.status === 404) throw new Error("That user does not exist.");
-  if (r.status === 403 || r.status === 429) throw new Error("GitHub's hourly limit was reached. Try again later.");
-  if (!r.ok) throw new Error("GitHub returned an error. Try again later.");
+  const r = await fetch("https://api.github.com/" + path, { headers: { Accept: "application/vnd.github+json" } }).catch(() => { throw new Error(t.offline); });
+  if (r.status === 404) throw new Error(t.missing);
+  if (r.status === 403 || r.status === 429) throw new Error(t.limit);
+  if (!r.ok) throw new Error(t.failed);
   return r.json();
 }
 
@@ -64,25 +68,25 @@ function row(user, a, counts, own) {
   const draw = (n) => {
     const p = progress(a.tiers, n), tier = a.tiers.length > 1;
     fill.style.width = p.percent + "%"; bar.setAttribute("aria-valuenow", p.percent);
-    const has = p.level ? (tier ? `${TIERS[p.level - 1]} unlocked. ` : "Unlocked.") : "";
-    text.textContent = p.next === null ? (tier ? "Every tier unlocked." : has) : `${has}${p.percent}%, ${p.left} to go${tier ? ` for ${TIERS[p.level].toLowerCase()}` : ""}`;
+    const has = p.level ? (tier ? t.has(t.tiers[TIERS[p.level - 1]]) : t.unlocked) : "";
+    text.textContent = p.next === null ? (tier ? t.all : has) : has + t.left(p.percent, p.left, tier ? t.tiers[TIERS[p.level]].toLowerCase() : "");
   };
   let value;
-  if (a.auto) value = el("span", { className: "count", textContent: counts[a.id].toLocaleString("en") });
+  if (a.auto) value = el("span", { className: "count", textContent: counts[a.id].toLocaleString(lang) });
   else {
-    value = el("input", { type: "number", min: 0, value: own[a.id] || 0 }); value.setAttribute("aria-label", a.name + " count");
+    value = el("input", { type: "number", min: 0, value: own[a.id] || 0 }); value.setAttribute("aria-label", t.count(a.name));
     value.oninput = () => { own[a.id] = Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); };
   }
   draw(a.auto ? counts[a.id] : own[a.id] || 0);
-  return el("li", {}, el("header", {}, el("div", {}, el("h2", { textContent: a.name }), el("p", { textContent: a.how })), value), bar, text);
+  return el("li", {}, el("header", {}, el("div", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text);
 }
 
 let run = 0;
 async function check(input) {
   const user = parseUser(input), id = ++run;
   $("list").replaceChildren(); $("copy").hidden = true;
-  if (!user) { $("status").textContent = "Type a valid GitHub username."; return; }
-  $("status").textContent = "Checking…";
+  if (!user) { $("status").textContent = t.invalid; return; }
+  $("status").textContent = t.checking;
   try {
     const profile = await api("users/" + user);
     const [prs, repos] = await Promise.all([
@@ -91,7 +95,7 @@ async function check(input) {
     ]);
     if (id !== run) return;
     const counts = { "pull-shark": prs.total_count, starstruck: repos.items[0]?.stargazers_count || 0 };
-    $("status").textContent = `Progress for ${profile.login}`;
+    $("status").textContent = t.progress(profile.login);
     const own = read(user);
     $("list").replaceChildren(...ACHIEVEMENTS.map((a) => row(user, a, counts, own)));
     history.replaceState(null, "", "?user=" + user);
@@ -100,8 +104,8 @@ async function check(input) {
 }
 $("form").onsubmit = (e) => { e.preventDefault(); check($("user").value); };
 $("copy").onclick = async () => {
-  try { await navigator.clipboard.writeText(location.href); $("status").textContent = "Link copied."; }
-  catch { $("status").textContent = "Copy it from the address bar: this browser blocked the button."; }
+  try { await navigator.clipboard.writeText(location.href); $("status").textContent = t.copied; }
+  catch { $("status").textContent = t.blocked; }
 };
 const first = new URLSearchParams(location.search).get("user");
 if (first) { $("user").value = first; check(first); }
