@@ -6,7 +6,7 @@ See how close you are to your next GitHub achievement.
 
 Type a GitHub username and get a progress bar for each achievement, with what is left for the next tier. You can link straight to a profile: `https://eyestechno.github.io/badgebar/?user=octocat`
 
-The page is in English and Spanish, and follows the language of your browser.
+The page is in English, Spanish, French, Italian and Portuguese, and follows the language of your browser.
 
 ## What it can and cannot see
 
