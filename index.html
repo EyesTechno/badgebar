@@ -26,6 +26,7 @@ form button { background: var(--ink); color: var(--bg); font-weight: 700; cursor
 #total:empty { display: none; }
 #options label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: 20px; cursor: pointer; }
 #options input { width: 22px; height: 22px; accent-color: var(--hot); }
+#demo { margin-bottom: 24px; cursor: pointer; }
 #copy { height: 44px; margin-bottom: 20px; cursor: pointer; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { padding: 18px 0; border-top: 2px solid var(--track); }
@@ -54,6 +55,7 @@ a { color: inherit; }
 <button id="copy" type="button" hidden>Copy link</button>
 <p id="total"></p>
 <p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label><label><input type="checkbox" id="hide"> <span id="hide-text"></span></label></p>
+<section id="start" hidden><p id="intro"></p><button id="demo" type="button"></button></section>
 <ul id="list"></ul>
 <footer id="foot">Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</footer>
 </main>
@@ -63,7 +65,7 @@ import { lang, t } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
 $("lead").textContent = t.lead; $("go").textContent = t.check; $("copy").textContent = t.copy; $("foot").textContent = t.foot;
-$("near-text").textContent = t.near; $("hide-text").textContent = t.hide; $("user").placeholder = t.user; $("rival").placeholder = t.rival; $("rival").setAttribute("aria-label", t.rival); $("user").setAttribute("aria-label", t.user);
+$("near-text").textContent = t.near; $("hide-text").textContent = t.hide; $("intro").textContent = t.intro; $("demo").textContent = t.demo; $("user").placeholder = t.user; $("rival").placeholder = t.rival; $("rival").setAttribute("aria-label", t.rival); $("user").setAttribute("aria-label", t.user);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const read = (user) => { try { return JSON.parse(localStorage.getItem("badgebar:" + user.toLowerCase())) || {}; } catch { return {}; } };
 const save = (user, data) => { try { localStorage.setItem("badgebar:" + user.toLowerCase(), JSON.stringify(data)); } catch { /* private mode */ } };
@@ -118,6 +120,12 @@ function render() {
 }
 $("near").onchange = $("hide").onchange = render;
 
+function start() {
+  $("start").hidden = false;
+  $("list").replaceChildren(...ACHIEVEMENTS.map((a) => el("li", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how }), el("p", { textContent: t.steps(a.tiers) }))));
+}
+$("demo").onclick = () => { $("user").value = "octocat"; check("octocat"); };
+
 async function load(user) {
   const profile = await api("users/" + user);
   const [prs, repos] = await Promise.all([
@@ -130,7 +138,7 @@ async function load(user) {
 let run = 0;
 async function check(input, other = "") {
   const user = parseUser(input), second = parseUser(other), id = ++run;
-  $("list").replaceChildren(); $("copy").hidden = $("options").hidden = true; $("total").textContent = "";
+  $("list").replaceChildren(); $("start").hidden = true; $("copy").hidden = $("options").hidden = true; $("total").textContent = "";
   if (!user || (other.trim() && !second)) { $("status").textContent = t.invalid; return; }
   $("status").textContent = t.checking;
   try {
@@ -153,6 +161,7 @@ $("copy").onclick = async () => {
 const first = new URLSearchParams(location.search).get("user");
 const vs = new URLSearchParams(location.search).get("vs") || "";
 if (first) { $("user").value = first; $("rival").value = vs; check(first, vs); }
+else start();
 </script>
 </body>
 </html>
