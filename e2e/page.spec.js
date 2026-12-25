@@ -46,6 +46,23 @@ test("compares two users from a link", async ({ page }) => {
   await expect(item(page, "Starstruck")).toContainText("vs hubot: 40 (-35)");
 });
 
+test("goes back to the previous user and to the start", async ({ page }) => {
+  await page.goto("/");
+  for (const name of ["octocat", "hubot"]) {
+    await page.getByLabel("GitHub username").fill(name);
+    await page.getByRole("button", { name: "See my progress" }).click();
+    await expect(page.locator("#status")).toHaveText("Progress for " + name);
+  }
+  await page.goBack();
+  await expect(page.locator("#status")).toHaveText("Progress for octocat");
+  await expect(page.getByLabel("GitHub username")).toHaveValue("octocat");
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Try it with octocat" })).toBeVisible();
+  await expect(page.locator("#status")).toBeEmpty();
+  await page.goForward();
+  await expect(page.locator("#status")).toHaveText("Progress for octocat");
+});
+
 test("keeps the typed counts and clears them", async ({ page }) => {
   await page.goto("/?user=octocat");
   await page.getByLabel("Galaxy Brain count").fill("8");
