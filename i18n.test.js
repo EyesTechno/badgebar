@@ -17,3 +17,7 @@ test("every language has the same texts as English", () => {
 test("translations describe every achievement", () => {
   for (const [code, { how }] of Object.entries(TEXTS)) if (code !== "en") assert.deepEqual(Object.keys(how).sort(), ACHIEVEMENTS.map((a) => a.id).sort());
 });
+
+test("every language has a tip for each achievement", () => {
+  for (const { tips } of Object.values(TEXTS)) assert.deepEqual(Object.keys(tips).sort(), ACHIEVEMENTS.map((a) => a.id).sort());
+});
