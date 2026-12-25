@@ -1,7 +1,7 @@
 // Interface texts. To add a language, copy "en", translate it and add it to TEXTS.
 const en = {
   lead: "Your GitHub achievements, as progress bars.",
-  user: "GitHub username", check: "Check", copy: "Copy link", copied: "Link copied.",
+  user: "GitHub username", check: "See my progress", copy: "Copy link", copied: "Link copied.",
   blocked: "Copy it from the address bar: this browser blocked the button.",
   checking: "Checking…", invalid: "Type a valid GitHub username.", missing: "That user does not exist.",
   offline: "Could not reach GitHub. Check your connection.",
@@ -19,7 +19,7 @@ const en = {
 
 const es = {
   lead: "Tus logros de GitHub, en barras.",
-  user: "Usuario de GitHub", check: "Ver", copy: "Copiar enlace", copied: "Enlace copiado.",
+  user: "Usuario de GitHub", check: "Ver mi progreso", copy: "Copiar enlace", copied: "Enlace copiado.",
   blocked: "Cópialo de la barra de direcciones: este navegador ha bloqueado el botón.",
   checking: "Consultando…", invalid: "Escribe un usuario de GitHub válido.", missing: "Ese usuario no existe.",
   offline: "No se pudo conectar con GitHub. Revisa tu conexión.",
