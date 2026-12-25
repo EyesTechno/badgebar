@@ -50,7 +50,7 @@ a { color: inherit; }
 <p id="status" role="status"></p>
 <button id="copy" type="button" hidden>Copy link</button>
 <p id="total"></p>
-<p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label></p>
+<p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label><label><input type="checkbox" id="hide"> <span id="hide-text"></span></label></p>
 <ul id="list"></ul>
 <footer id="foot">Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</footer>
 </main>
@@ -60,7 +60,7 @@ import { lang, t } from "./i18n.js";
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;
 $("lead").textContent = t.lead; $("go").textContent = t.check; $("copy").textContent = t.copy; $("foot").textContent = t.foot;
-$("near-text").textContent = t.near; $("user").placeholder = t.user; $("user").setAttribute("aria-label", t.user);
+$("near-text").textContent = t.near; $("hide-text").textContent = t.hide; $("user").placeholder = t.user; $("user").setAttribute("aria-label", t.user);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const read = (user) => { try { return JSON.parse(localStorage.getItem("badgebar:" + user.toLowerCase())) || {}; } catch { return {}; } };
 const save = (user, data) => { try { localStorage.setItem("badgebar:" + user.toLowerCase(), JSON.stringify(data)); } catch { /* private mode */ } };
@@ -101,13 +101,14 @@ function row(user, a, counts, own) {
 
 let view = null;
 function render() {
-  const { user, counts, own } = view, list = [...ACHIEVEMENTS];
-  const rank = (a) => { const p = progress(a.tiers, a.auto ? counts[a.id] : own[a.id] || 0); return p.next === null ? -1 : p.percent; };
+  const { user, counts, own } = view, amount = (a) => (a.auto ? counts[a.id] : own[a.id] || 0);
+  const list = ACHIEVEMENTS.filter((a) => !$("hide").checked || amount(a) < a.tiers[0]);
+  const rank = (a) => { const p = progress(a.tiers, amount(a)); return p.next === null ? -1 : p.percent; };
   if ($("near").checked) list.sort((a, b) => rank(b) - rank(a));
   $("list").replaceChildren(...list.map((a) => row(user, a, counts, own)));
   total(counts, own);
 }
-$("near").onchange = render;
+$("near").onchange = $("hide").onchange = render;
 
 let run = 0;
 async function check(input) {
