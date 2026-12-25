@@ -1,12 +1,13 @@
 # Contributing
 
-Thanks for helping. Small changes are welcome, and nothing needs to be installed or built.
+Thanks for helping. Small changes are welcome, and the page needs no build.
 
 ## Set up
 
 1. Fork the repository and clone your fork.
 2. Serve the folder with `python3 -m http.server` and open http://localhost:8000.
 3. Run `npm test` with Node.js 22 or later.
+4. To test the page in a browser, run `npm install`, `npx playwright install chromium` and `npm run test:page`.
 
 ## Where things are
 
@@ -15,6 +16,7 @@ Thanks for helping. Small changes are welcome, and nothing needs to be installed
 | `progress.js` | Achievements, tiers and the progress maths |
 | `i18n.js` | Texts and tips in each language |
 | `index.html` | The page, its styles and the calls to GitHub's API |
+| `e2e/` | Browser tests, with GitHub's API faked |
 
 ## Changing a tier
 
