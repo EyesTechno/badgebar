@@ -6,7 +6,11 @@ See how close you are to your next GitHub achievement.
 
 Type a GitHub username and get a progress bar for each achievement, with what is left for the next tier. You can link straight to a profile: `https://eyestechno.github.io/badgebar/?user=octocat`
 
-The page is in English, Spanish, French, Italian and Portuguese, and follows the language of your browser.
+Add a second username to compare two people: `https://eyestechno.github.io/badgebar/?user=octocat&vs=torvalds`
+
+You can also sort by the closest achievement, hide the unlocked ones and open a tip for each one.
+
+The page is in English, Spanish, French, Italian and Portuguese, and follows the language of your browser. You can change it at the bottom of the page.
 
 ## What it can and cannot see
 
@@ -16,9 +20,9 @@ The page is in English, Spanish, French, Italian and Portuguese, and follows the
 | Pair Extraordinaire, Galaxy Brain, Quickdraw, YOLO, Public Sponsor, Finishing Touch | You type your count |
 
 - It only counts public activity.
-- The counts you type stay in your browser.
+- The counts you type, your last username and your language stay in your browser.
 - No login, no token, no tracking.
-- GitHub limits how many checks you can make per hour without logging in.
+- GitHub limits how many checks you can make without logging in, so answers are kept for 10 minutes in the same tab.
 - GitHub does not publish the tier thresholds. The ones used here are observed by the community.
 
 ## Run it locally
