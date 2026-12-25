@@ -5,7 +5,7 @@ import { $, confetti, el } from "./dom.js";
 import { load, merged } from "./github.js";
 import { addDay, dayOf, mergeHistory, points } from "./history.js";
 import { lang, t, TEXTS } from "./i18n.js";
-import { forget, isAbout, read, readAll, readAllHistory, readHistory, save, saveHistory } from "./storage.js";
+import { forget, isAbout, read, readAll, readAllGoals, readAllHistory, readGoals, readHistory, save, saveGoals, saveHistory } from "./storage.js";
 import { timeline } from "./timeline.js";
 
 document.documentElement.lang = lang;
@@ -18,6 +18,28 @@ function total(counts, own) {
 }
 
 const isGold = (a, n) => a.tiers.length > 1 && n >= a.tiers.at(-1);
+
+// The tier someone wants to reach: a line with its own small bar, and the list to choose it from.
+function goalFor(a) {
+  const fill = el("i"), bar = el("div", { className: "bar thin" }, fill), text = el("p"), line = el("div", { className: "goal" }, text, bar);
+  bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", t.goalFor(a.name));
+  const pick = el("select", { ariaLabel: t.goalFor(a.name) }, el("option", { value: "", textContent: t.goalNone }), ...a.tiers.map((n, i) => el("option", { value: i, textContent: `${t.tiers[TIERS[i]]} (${n.toLocaleString(lang)})` })));
+  pick.value = view.goals[a.id] ?? "";
+  let last = 0;
+  const draw = (n) => {
+    last = n;
+    const level = view.goals[a.id], p = level === undefined ? null : progress([a.tiers[level]], n);
+    line.hidden = !p;
+    if (!p) return;
+    text.textContent = `${t.goal}: ` + (p.next === null ? t.goalDone(t.tiers[TIERS[level]].toLowerCase()) : t.left(p.percent, p.left, t.tiers[TIERS[level]].toLowerCase()));
+    fill.style.width = p.percent + "%"; bar.setAttribute("aria-valuenow", p.percent);
+  };
+  pick.onchange = () => {
+    if (pick.value === "") delete view.goals[a.id]; else view.goals[a.id] = +pick.value;
+    saveGoals(view.user, view.goals); view.kept = true; record(); showClear(); draw(last);
+  };
+  return { line, choose: el("details", {}, el("summary", { textContent: t.goal }), pick), draw };
+}
 
 // Loaded only when it is opened, because it takes up to 3 more requests from GitHub's limit.
 function mergedOverTime(user) {
@@ -42,7 +64,9 @@ function row(user, a, counts, own, rival) {
   const fill = el("i"), text = el("p"), bar = el("div", { className: "bar" }, fill);
   bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", a.name);
   const line = el("div"), trend = el("details", {}, el("summary", { textContent: t.history }), line);
+  const goal = a.tiers.length > 1 ? goalFor(a) : null;
   const draw = (n) => {
+    goal?.draw(n);
     const days = a.tiers.length > 1 ? points(view.history, a.id) : [];
     trend.hidden = !days.length; line.replaceChildren(...(days.length ? lineChart(days) : []));
     const p = progress(a.tiers, n), tier = a.tiers.length > 1;
@@ -66,19 +90,19 @@ function row(user, a, counts, own, rival) {
     const other = rival.counts[a.id], gap = counts[a.id] - other;
     versus.textContent = `vs ${rival.login}: ${other.toLocaleString(lang)} (${gap > 0 ? "+" : ""}${gap.toLocaleString(lang)})`;
   }
-  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })), trend, ...(a.id === "pull-shark" && counts[a.id] ? [mergedOverTime(user)] : []));
+  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, ...(goal ? [goal.line] : []), versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })), ...(goal ? [goal.choose] : []), trend, ...(a.id === "pull-shark" && counts[a.id] ? [mergedOverTime(user)] : []));
 }
 
 for (const code of Object.keys(TEXTS)) $("lang").append(el("option", { value: code, lang: code, selected: code === lang, textContent: new Intl.DisplayNames(code, { type: "language" }).of(code) }));
 $("lang").setAttribute("aria-label", t.language);
 $("lang").onchange = () => { try { localStorage.setItem("badgebar-lang", $("lang").value); location.reload(); } catch { /* blocked storage */ } };
 
-const showClear = () => { $("clear").hidden = !hasCounts(view.own) && !view.history.length; };
+const showClear = () => { $("clear").hidden = !hasCounts(view.own) && !view.history.length && !Object.keys(view.goals).length; };
 $("clear").textContent = t.clear;
 $("clear").onclick = () => {
   if (!confirm(t.clearAsk)) return;
   forget(view.user);
-  Object.assign(view, { own: {}, history: [], kept: false });
+  Object.assign(view, { own: {}, history: [], goals: {}, kept: false });
   render();
   $("user").focus();
 };
@@ -131,8 +155,8 @@ async function check(input, other = "", { add = true, typed = false } = {}) {
     document.title = login + (rival ? " vs " + rival.login : "") + " | BadgeBar";
     // Only a typed username is remembered, not the demo or a shared link.
     if (typed) try { localStorage.setItem("badgebar-last", login); } catch { /* blocked storage */ }
-    const own = read(user), past = readHistory(user);
-    view = { user, counts, own, rival, history: past, kept: typed || hasCounts(own) || past.length > 0 };
+    const own = read(user), past = readHistory(user), goals = readGoals(user);
+    view = { user, counts, own, rival, history: past, goals, kept: typed || hasCounts(own) || past.length > 0 || Object.keys(goals).length > 0 };
     record();
     render();
     if (ACHIEVEMENTS.some((a) => isGold(a, a.auto ? counts[a.id] : own[a.id] || 0))) confetti();
@@ -154,10 +178,10 @@ function savedUsers() {
   return Object.fromEntries(Object.entries(users).filter(([, own]) => hasCounts(own)));
 }
 $("save").onclick = () => {
-  const users = savedUsers(), past = readAllHistory(), any = Object.keys(users).length + Object.keys(past).length > 0;
+  const users = savedUsers(), past = readAllHistory(), goals = readAllGoals(), any = [users, past, goals].some((x) => Object.keys(x).length);
   $("move-status").textContent = any ? "" : t.none;
   if (!any) return;
-  const url = URL.createObjectURL(new Blob([toFile(users, past)], { type: "application/json" }));
+  const url = URL.createObjectURL(new Blob([toFile(users, past, goals)], { type: "application/json" }));
   el("a", { href: url, download: "badgebar-counts.json" }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 };
@@ -168,18 +192,23 @@ $("file").onchange = async () => {
   const found = file.size < 2e7 ? fromFile(await file.text().catch(() => ""), dayOf(new Date())) : null;
   $("file").value = "";
   if (!found) { $("move-status").textContent = t.badFile; return; }
-  const saved = savedUsers(), changed = conflicts(saved, found.users), names = [...new Set([...Object.keys(found.users), ...Object.keys(found.history)])];
+  const saved = savedUsers(), changed = conflicts(saved, found.users), names = [...new Set([found.users, found.history, found.goals].flatMap(Object.keys))];
   $("move-status").textContent = "";
   if (changed.length && !confirm(t.loadAsk(changed.join(", ")))) return;
-  const kept = names.map((user) => (!found.users[user] || save(user, { ...saved[user], ...found.users[user] })) && (!found.history[user] || saveHistory(user, mergeHistory(readHistory(user), found.history[user])))).every(Boolean);
-  if (view) { view.own = { ...view.own, ...found.users[view.user.toLowerCase()] }; view.kept ||= names.includes(view.user.toLowerCase()); record(); if (!$("options").hidden) render(); }
+  // Days and goals that are already here stay as they are.
+  const kept = names.map((user) => [
+    !found.users[user] || save(user, { ...saved[user], ...found.users[user] }),
+    !found.history[user] || saveHistory(user, mergeHistory(readHistory(user), found.history[user])),
+    !found.goals[user] || saveGoals(user, { ...found.goals[user], ...readGoals(user) }),
+  ].every(Boolean)).every(Boolean);
+  if (view) { view.own = { ...view.own, ...found.users[view.user.toLowerCase()] }; view.goals = { ...found.goals[view.user.toLowerCase()], ...view.goals }; view.kept ||= names.includes(view.user.toLowerCase()); record(); if (!$("options").hidden) render(); }
   $("move-status").textContent = kept ? t.loaded(names.join(", ")) + (found.skipped ? " " + t.skipped : "") : t.notSaved;
 };
 
 // Another tab changed the counts of this user: show them, so the next edit here does not undo them.
 addEventListener("storage", (e) => {
   if (!view || !isAbout(e.key, view.user)) return;
-  view.own = read(view.user); view.history = readHistory(view.user);
+  view.own = read(view.user); view.history = readHistory(view.user); view.goals = readGoals(view.user);
   if (!$("options").hidden) render();
 });
 
