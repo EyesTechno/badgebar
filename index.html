@@ -179,7 +179,7 @@ async function load(user) {
 let run = 0;
 async function check(input, other = "") {
   const user = parseUser(input), second = parseUser(other), id = ++run;
-  $("list").replaceChildren(); $("start").hidden = true; $("copy").hidden = $("options").hidden = true; $("total").textContent = "";
+  $("list").replaceChildren(); $("start").hidden = true; $("copy").hidden = $("options").hidden = true; $("total").textContent = ""; document.title = "BadgeBar";
   if (!user || (other.trim() && !second)) { $("status").textContent = t.invalid; return; }
   $("status").textContent = t.checking;
   try {
@@ -187,6 +187,7 @@ async function check(input, other = "") {
     const rival = second && second.toLowerCase() !== user.toLowerCase() ? await load(second) : null;
     if (id !== run) return;
     $("status").textContent = t.progress(login);
+    document.title = login + (rival ? " vs " + rival.login : "") + " | BadgeBar";
     const own = read(user);
     view = { user, counts, own, rival };
     render();
