@@ -71,7 +71,7 @@ test("keeps the typed counts and clears them", async ({ page }) => {
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
   page.on("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Clear my counts" }).click();
-  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("0");
+  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("");
 });
 
 const loadFile = async (page, text) => page.locator("#file").setInputFiles({ name: "counts.json", mimeType: "application/json", buffer: Buffer.from(text) });
@@ -86,7 +86,7 @@ test("moves the typed counts to another device", async ({ page }) => {
 
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("0");
+  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("");
   await page.getByText("Move my counts to another device").click();
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Load a file" }).click();
@@ -104,7 +104,7 @@ test("asks before a file replaces counts", async ({ page }) => {
   await loadFile(page, text);
   await expect(page.locator("#file")).toHaveValue("");
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
-  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("0");
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("");
   page.once("dialog", (dialog) => { expect(dialog.message()).toContain("octocat"); dialog.accept(); });
   await loadFile(page, text);
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("2");
@@ -114,7 +114,7 @@ test("asks before a file replaces counts", async ({ page }) => {
 test("survives broken files and broken saved counts", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("badgebar:octocat", '{"pair":"<b>","galaxy-brain":2,"nope":1}'));
   await page.goto("/?user=octocat");
-  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("0");
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("");
   await page.getByText("Move my counts to another device").click();
   await loadFile(page, "{ not json");
   await expect(page.locator("#move-status")).toHaveText("That file has no BadgeBar counts.");
@@ -122,7 +122,20 @@ test("survives broken files and broken saved counts", async ({ page }) => {
   await loadFile(page, JSON.stringify({ badgebar: 1, counts: { octocat: { yolo: 1, pair: -4, nope: 3 } } }));
   await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat. Some values were not valid and were left out.");
   await expect(page.getByRole("checkbox", { name: "YOLO" })).toBeChecked();
-  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("0");
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("");
+});
+
+test("shows the count it saved when a typed one is not valid", async ({ page }) => {
+  await page.goto("/?user=octocat");
+  const count = page.getByLabel("Galaxy Brain count");
+  await count.click();
+  await page.keyboard.type("8.7");
+  await count.blur();
+  await expect(count).toHaveValue("8");
+  await count.fill("-5");
+  await count.blur();
+  await expect(count).toHaveValue("");
+  await expect(item(page, "Galaxy Brain")).toContainText("0%, 2 to go");
 });
 
 test("two tabs do not undo each other's counts", async ({ page, context }) => {
