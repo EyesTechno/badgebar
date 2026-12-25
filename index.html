@@ -28,6 +28,7 @@ form button { background: var(--ink); color: var(--bg); font-weight: 700; cursor
 #options input { width: 22px; height: 22px; accent-color: var(--hot); }
 #demo { margin-bottom: 24px; cursor: pointer; }
 #copy { height: 44px; margin-bottom: 20px; cursor: pointer; }
+#clear { margin-top: 20px; cursor: pointer; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { padding: 18px 0; border-top: 2px solid var(--track); }
 li header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
@@ -66,6 +67,7 @@ a { color: inherit; }
 <p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label><label><input type="checkbox" id="hide"> <span id="hide-text"></span></label></p>
 <section id="start" hidden><p id="intro"></p><button id="demo" type="button"></button></section>
 <ul id="list"></ul>
+<button id="clear" type="button" hidden></button>
 <footer><p id="foot">Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</p><nav><a href="https://github.com/EyesTechno/badgebar">GitHub</a> <a href="https://github.com/EyesTechno/badgebar/discussions">Discussions</a> <select id="lang"></select></nav></footer>
 </main>
 <script type="module">
@@ -134,7 +136,7 @@ function row(user, a, counts, own, rival) {
     const once = a.tiers.length === 1;
     value = el("input", once ? { type: "checkbox", checked: own[a.id] > 0 } : { type: "number", min: 0, value: own[a.id] || 0 });
     value.setAttribute("aria-label", once ? a.name : t.count(a.name));
-    value.oninput = () => { const before = isGold(a, own[a.id] || 0); own[a.id] = once ? +value.checked : Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); total(counts, own); if (!before && isGold(a, own[a.id])) confetti(); };
+    value.oninput = () => { const before = isGold(a, own[a.id] || 0); own[a.id] = once ? +value.checked : Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); total(counts, own); showClear(own); if (!before && isGold(a, own[a.id])) confetti(); };
   }
   draw(a.auto ? counts[a.id] : own[a.id] || 0);
   const versus = el("p", { className: "versus" });
@@ -149,6 +151,15 @@ for (const code of Object.keys(TEXTS)) $("lang").append(el("option", { value: co
 $("lang").setAttribute("aria-label", t.language);
 $("lang").onchange = () => { try { localStorage.setItem("badgebar-lang", $("lang").value); location.reload(); } catch { /* blocked storage */ } };
 
+const showClear = (own) => { $("clear").hidden = !Object.values(own).some((n) => n > 0); };
+$("clear").textContent = t.clear;
+$("clear").onclick = () => {
+  if (!confirm(t.clearAsk)) return;
+  save(view.user, view.own = {});
+  render();
+  $("user").focus();
+};
+
 let view = null;
 function render() {
   const { user, counts, own, rival } = view, amount = (a) => (a.auto ? counts[a.id] : own[a.id] || 0);
@@ -157,6 +168,7 @@ function render() {
   if ($("near").checked) list.sort((a, b) => rank(b) - rank(a));
   $("list").replaceChildren(...list.map((a) => row(user, a, counts, own, rival)));
   total(counts, own);
+  showClear(own);
 }
 $("near").onchange = $("hide").onchange = render;
 
@@ -179,7 +191,7 @@ async function load(user) {
 let run = 0;
 async function check(input, other = "") {
   const user = parseUser(input), second = parseUser(other), id = ++run;
-  $("list").replaceChildren(); $("start").hidden = true; $("copy").hidden = $("options").hidden = true; $("total").textContent = ""; document.title = "BadgeBar";
+  $("list").replaceChildren(); $("start").hidden = true; $("clear").hidden = $("copy").hidden = $("options").hidden = true; $("total").textContent = ""; document.title = "BadgeBar";
   if (!user || (other.trim() && !second)) { $("status").textContent = t.invalid; return; }
   $("status").textContent = t.checking;
   try {
