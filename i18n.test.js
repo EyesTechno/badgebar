@@ -5,8 +5,8 @@ import { TEXTS, pick } from "./i18n.js";
 
 test("picks the first supported language and falls back to English", () => {
   assert.equal(pick(["es-ES", "en"]), "es");
-  assert.equal(pick(["fr", "en-US", "es"]), "en");
-  assert.equal(pick(["fr"]), "en");
+  assert.equal(pick(["ja", "en-US", "es"]), "en");
+  assert.equal(pick(["ja"]), "en");
   assert.equal(pick([]), "en");
 });
 
