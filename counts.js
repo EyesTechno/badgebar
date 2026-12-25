@@ -13,7 +13,7 @@ export function cleanCounts(data, list = manual) {
 
 export const hasCounts = (own) => Object.values(own).some((n) => n > 0);
 
-export const toFile = (users, history = {}) => JSON.stringify({ badgebar: 1, counts: users, history }, null, 2) + "\n";
+export const toFile = (users, history = {}) => JSON.stringify({ badgebar: 1, counts: users, history }) + "\n";
 
 // Returns the usable counts and history of a file and whether something in it was left out, or null when there is nothing to use.
 export function fromFile(text, today) {

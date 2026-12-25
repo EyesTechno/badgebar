@@ -108,6 +108,16 @@ test("moves the history to another device", async ({ page }) => {
   await expect(item(page, "Pull Shark").getByRole("img", { name: /^From 4 on Jan 5, 2026 to 20 on / })).toBeVisible();
 });
 
+test("loads the file of someone with a long history of many users", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Move my counts to another device").click();
+  const days = Array.from({ length: 365 }, (_, i) => ({ day: new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10), counts: { "pull-shark": i, starstruck: i, pair: i, "galaxy-brain": i } }));
+  const text = JSON.stringify({ badgebar: 1, counts: {}, history: Object.fromEntries(Array.from({ length: 40 }, (_, i) => ["user" + i, days])) });
+  expect(text.length).toBeGreaterThan(1e6);
+  await loadFile(page, text);
+  await expect(page.locator("#move-status")).toContainText("Counts loaded for user0");
+});
+
 test("asks before a file replaces counts", async ({ page }) => {
   await page.goto("/?user=octocat");
   await page.getByLabel("Galaxy Brain count").fill("8");
