@@ -18,6 +18,7 @@ main { max-width: 760px; margin: auto; padding: clamp(28px, 7vw, 72px) 20px; }
 h1 { font-size: clamp(40px, 9vw, 68px); line-height: 1; margin: 0 0 12px; letter-spacing: -.03em; }
 form { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
 input, button { font: inherit; height: 48px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg); color: var(--ink); padding: 0 14px; }
+::placeholder { color: var(--soft); opacity: 1; }
 form input { flex: 1 1 220px; }
 form button { background: var(--ink); color: var(--bg); font-weight: 700; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
@@ -64,7 +65,7 @@ a { color: inherit; }
 <h1>BadgeBar</h1>
 <p id="lead">Your GitHub achievements, as progress bars.</p>
 <form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><input id="rival" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="go">See my progress</button></form>
-<p id="status" role="status"></p>
+<p id="status" role="status" tabindex="-1"></p>
 <button id="copy" type="button" hidden>Copy link</button>
 <p id="total"></p>
 <p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label><label><input type="checkbox" id="hide"> <span id="hide-text"></span></label></p>
@@ -182,7 +183,7 @@ function start() {
   try { $("user").value = localStorage.getItem("badgebar-last") || ""; } catch { /* blocked storage */ }
   $("list").replaceChildren(...ACHIEVEMENTS.map((a) => el("li", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how }), el("p", { textContent: t.steps(a.tiers) }))));
 }
-$("demo").onclick = () => { $("user").value = "octocat"; check("octocat"); };
+$("demo").onclick = () => { $("user").value = "octocat"; check("octocat"); $("status").focus(); };
 
 async function load(user) {
   const profile = await api("users/" + user);
