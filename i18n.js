@@ -17,6 +17,9 @@ const en = {
   count: (name) => `${name} count`,
   total: (n, all) => `${n} of ${all} unlocked`,
   how: {},
+  intro: "Type a username to see each achievement, what is left for the next tier and a tip to get there. No login needed.",
+  demo: "Try it with octocat",
+  steps: (tiers) => (tiers.length > 1 ? `Tiers: ${tiers.join(", ")}` : "Single tier"),
   rival: "Compare with (optional)",
   tip: "Tip",
   tips: {
@@ -58,6 +61,9 @@ const es = {
     sponsor: "Patrocina a alguien con GitHub Sponsors",
     "finishing-touch": "Fusiona pull requests que mejoren una interfaz",
   },
+  intro: "Escribe un usuario para ver cada logro, lo que falta para el siguiente nivel y un consejo para llegar. No hace falta iniciar sesión.",
+  demo: "Probar con octocat",
+  steps: (tiers) => (tiers.length > 1 ? `Niveles: ${tiers.join(", ")}` : "Nivel único"),
   rival: "Comparar con (opcional)",
   tip: "Consejo",
   tips: {
