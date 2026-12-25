@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { cleanCounts, conflicts, fromFile, hasCounts, toFile } from "./counts.js";
+
+const file = (counts) => JSON.stringify({ badgebar: 1, counts });
+
+test("a saved file gives the same counts back", () => {
+  const users = { octocat: { pair: 3, yolo: 1 }, constructor: { "galaxy-brain": 8 } };
+  assert.deepEqual(fromFile(toFile(users)), { users, skipped: false });
+});
+
+test("keeps only known achievements with usable numbers", () => {
+  assert.deepEqual(cleanCounts({ pair: 3, "galaxy-brain": -1, "finishing-touch": 1.5, sponsor: "1", yolo: 2, "pull-shark": 9, nope: 4 }), { pair: 3 });
+  for (const bad of [null, 5, "x", [1]]) assert.deepEqual(cleanCounts(bad), {});
+});
+
+test("rejects files that are not from BadgeBar", () => {
+  for (const text of ["", "{", "null", "[]", "5", "{}", '{"badgebar":2,"counts":{"octocat":{"pair":1}}}', '{"badgebar":1,"counts":[]}', file({}), file({ octocat: { pair: "3" } })]) assert.equal(fromFile(text), null, text);
+});
+
+test("says when part of a file was left out", () => {
+  assert.deepEqual(fromFile(file({ octocat: { pair: 3, nope: 1 } })), { users: { octocat: { pair: 3 } }, skipped: true });
+  assert.deepEqual(fromFile(file({ octocat: { pair: 3 }, "not valid": { pair: 1 }, hubot: null })), { users: { octocat: { pair: 3 } }, skipped: true });
+});
+
+test("reads usernames in any case as the same user", () => {
+  assert.deepEqual(fromFile(file({ Octocat: { pair: 3 }, octocat: { yolo: 1 } })).users, { octocat: { pair: 3, yolo: 1 } });
+});
+
+test("finds the users whose counts would be replaced", () => {
+  const saved = { octocat: { pair: 3, yolo: 0 }, hubot: { pair: 5 } };
+  assert.deepEqual(conflicts(saved, { octocat: { pair: 3, yolo: 1 }, hubot: { pair: 0 }, monalisa: { pair: 2 } }), ["hubot"]);
+});
+
+test("knows when there is something to save", () => {
+  assert.equal(hasCounts({ pair: 0 }), false);
+  assert.equal(hasCounts({ pair: 0, yolo: 1 }), true);
+});

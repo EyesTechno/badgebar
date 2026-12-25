@@ -21,6 +21,7 @@ The page is in English, Spanish, French, Italian and Portuguese, and follows the
 
 - It only counts public activity.
 - The counts you type, your last username and your language stay in your browser.
+- To move your counts to another device, save them to a file at the bottom of the page and load it there.
 - No login, no token, no tracking.
 - GitHub limits how many checks you can make without logging in, so answers are kept for 10 minutes in the same tab.
 - GitHub does not publish the tier thresholds. The ones used here are observed by the community.

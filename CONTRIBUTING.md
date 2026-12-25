@@ -14,6 +14,7 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 | File | What it holds |
 | --- | --- |
 | `progress.js` | Achievements, tiers and the progress maths |
+| `counts.js` | Checks for the typed counts and the file that moves them |
 | `i18n.js` | Texts and tips in each language |
 | `index.html` | The page, its styles and the calls to GitHub's API |
 | `e2e/` | Browser tests, with GitHub's API faked |
