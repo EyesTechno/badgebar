@@ -1,11 +1,12 @@
 import { ACHIEVEMENTS, TIERS, parseUser, progress } from "./progress.js";
 import { conflicts, fromFile, hasCounts, toFile } from "./counts.js";
-import { lineChart } from "./chart.js";
+import { barChart, lineChart } from "./chart.js";
 import { $, confetti, el } from "./dom.js";
-import { load } from "./github.js";
+import { load, merged } from "./github.js";
 import { addDay, dayOf, mergeHistory, points } from "./history.js";
 import { lang, t, TEXTS } from "./i18n.js";
 import { forget, isAbout, read, readAll, readAllHistory, readHistory, save, saveHistory } from "./storage.js";
+import { timeline } from "./timeline.js";
 
 document.documentElement.lang = lang;
 $("lead").textContent = t.lead; $("go").textContent = t.check; $("copy").textContent = t.copy; $("foot").textContent = t.foot;
@@ -17,6 +18,24 @@ function total(counts, own) {
 }
 
 const isGold = (a, n) => a.tiers.length > 1 && n >= a.tiers.at(-1);
+
+// Loaded only when it is opened, because it takes up to 3 more requests from GitHub's limit.
+function mergedOverTime(user) {
+  const body = el("div"), box = el("details", {}, el("summary", { textContent: t.merged }), body);
+  body.setAttribute("role", "status");
+  let done = false;
+  box.ontoggle = async () => {
+    if (!box.open || done) return;
+    done = true;
+    body.textContent = t.checking;
+    try {
+      const { total, dates } = await merged(user), data = timeline(dates, new Date());
+      if (!data) { body.textContent = t.failed; done = false; return; }
+      body.replaceChildren(barChart(data), el("p", { textContent: t.bars[data.unit] + (dates.length < total ? " " + t.partial(dates.length.toLocaleString(lang), total.toLocaleString(lang)) : "") }));
+    } catch (e) { body.textContent = e.message; done = false; }
+  };
+  return box;
+}
 
 function row(user, a, counts, own, rival) {
   const medal = el("span", { className: "medal", hidden: true, role: "img", ariaLabel: t.tiers.Gold });
@@ -47,7 +66,7 @@ function row(user, a, counts, own, rival) {
     const other = rival.counts[a.id], gap = counts[a.id] - other;
     versus.textContent = `vs ${rival.login}: ${other.toLocaleString(lang)} (${gap > 0 ? "+" : ""}${gap.toLocaleString(lang)})`;
   }
-  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })), trend);
+  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })), trend, ...(a.id === "pull-shark" && counts[a.id] ? [mergedOverTime(user)] : []));
 }
 
 for (const code of Object.keys(TEXTS)) $("lang").append(el("option", { value: code, lang: code, selected: code === lang, textContent: new Intl.DisplayNames(code, { type: "language" }).of(code) }));

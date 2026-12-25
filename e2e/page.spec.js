@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 
 // GitHub's API is faked, so the tests never touch the network or its request limit.
-const USERS = { octocat: { login: "octocat", prs: 20, stars: 5 }, hubot: { login: "hubot", prs: 12, stars: 40 } };
+const USERS = { octocat: { login: "octocat", prs: 20, stars: 5 }, hubot: { login: "hubot", prs: 12, stars: 40 }, monalisa: { login: "monalisa", prs: 420, stars: 0 } };
 
 const fakeApi = (page) =>
   page.route("https://api.github.com/**", (route) => {
@@ -10,7 +10,11 @@ const fakeApi = (page) =>
     const name = url.pathname.startsWith("/users/") ? url.pathname.split("/")[2] : q.match(/(?:author|user):(\S+)/)[1];
     const user = USERS[name.toLowerCase()];
     if (!user) return route.fulfill({ status: 404, json: {} });
-    if (url.pathname === "/search/issues") return route.fulfill({ json: { total_count: user.prs } });
+    if (url.pathname === "/search/issues") {
+      const from = (url.searchParams.get("page") - 1) * 100, size = Number(url.searchParams.get("per_page"));
+      const items = Array.from({ length: Math.max(0, Math.min(size, user.prs - from)) }, (_, i) => ({ pull_request: { merged_at: new Date(Date.now() - ((from + i) % 10) * 864e5).toISOString() } }));
+      return route.fulfill({ json: { total_count: user.prs, items } });
+    }
     if (url.pathname === "/search/repositories") return route.fulfill({ json: { items: [{ stargazers_count: user.stars }] } });
     return route.fulfill({ json: { login: user.login } });
   });
@@ -161,6 +165,29 @@ test("keeps history only for users typed in the form or with counts", async ({ p
   await page.getByRole("button", { name: "See my progress" }).click();
   await expect(page.locator("#status")).toHaveText("Progress for hubot");
   expect(await saved()).toEqual(["badgebar-history:hubot"]);
+});
+
+test("loads the merged pull requests only when asked", async ({ page }) => {
+  const asked = [];
+  page.on("request", (request) => { if (request.url().includes("per_page=100")) asked.push(request.url()); });
+  await page.goto("/?user=octocat");
+  const open = () => item(page, "Pull Shark").locator("summary", { hasText: "Merged over time" }).click();
+  await expect(page.locator("#status")).toHaveText("Progress for octocat");
+  expect(asked).toHaveLength(0);
+  await open();
+  await expect(item(page, "Pull Shark")).toContainText("Each bar is a day.");
+  await expect(item(page, "Pull Shark")).not.toContainText("Only the last");
+  await expect(item(page, "Pull Shark").locator(".chart g")).toHaveCount(10);
+  expect(asked).toHaveLength(1);
+
+  await page.goto("/?user=monalisa");
+  await open();
+  await expect(item(page, "Pull Shark")).toContainText("Only the last 300 of 420 are counted");
+  expect(asked).toHaveLength(4);
+  await page.reload();
+  await open();
+  await expect(item(page, "Pull Shark")).toContainText("Only the last 300 of 420 are counted");
+  expect(asked).toHaveLength(4);
 });
 
 test("shows the count it saved when a typed one is not valid", async ({ page }) => {

@@ -1,7 +1,7 @@
 import { lang, t } from "./i18n.js";
 
 // Answers are kept for 10 minutes in this tab, to save requests from GitHub's limit.
-async function api(path) {
+async function api(path, slim = (data) => data) {
   const key = "badgebar-api:" + path;
   try {
     const hit = JSON.parse(sessionStorage.getItem(key));
@@ -14,7 +14,7 @@ async function api(path) {
     throw new Error(t.limit(reset ? new Date(reset).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : ""));
   }
   if (!r.ok) throw new Error(t.failed);
-  const data = await r.json();
+  const data = slim(await r.json());
   try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch { /* blocked storage */ }
   return data;
 }
@@ -26,4 +26,12 @@ export async function load(user) {
     api(`search/repositories?per_page=1&sort=stars&order=desc&q=${encodeURIComponent(`user:${user}`)}`),
   ]);
   return { login: profile.login, counts: { "pull-shark": prs.total_count, starstruck: repos.items[0]?.stargazers_count || 0 } };
+}
+
+// When each merged pull request was merged. At most 3 requests of 100, the last ones opened first, so there can be more in total.
+export async function merged(user) {
+  const page = (n) => api(`search/issues?per_page=100&page=${n}&sort=created&order=desc&q=${encodeURIComponent(`author:${user} is:pr is:merged`)}`, (data) => ({ total: data.total_count, dates: data.items.map((item) => item.pull_request?.merged_at).filter(Boolean) }));
+  const first = await page(1);
+  const rest = await Promise.allSettled([2, 3].filter((n) => first.total > (n - 1) * 100).map(page));
+  return { total: first.total, dates: [first, ...rest.map((r) => r.value)].flatMap((p) => p?.dates || []) };
 }
