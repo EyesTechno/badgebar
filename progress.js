@@ -1,0 +1,24 @@
+// Tier thresholds are observed by the community: GitHub does not publish them.
+export const TIERS = ["Base", "Bronze", "Silver", "Gold"];
+
+export const ACHIEVEMENTS = [
+  { id: "pull-shark", name: "Pull Shark", how: "Get your pull requests merged", tiers: [2, 16, 128, 1024], auto: true },
+  { id: "starstruck", name: "Starstruck", how: "Earn stars on a single repository", tiers: [16, 128, 512, 4096], auto: true },
+  { id: "pair", name: "Pair Extraordinaire", how: "Co-author commits in merged pull requests", tiers: [1, 10, 24, 48] },
+  { id: "galaxy-brain", name: "Galaxy Brain", how: "Get answers accepted in Discussions", tiers: [2, 8, 16, 32] },
+  { id: "quickdraw", name: "Quickdraw", how: "Close an issue or pull request within 5 minutes", tiers: [1] },
+  { id: "yolo", name: "YOLO", how: "Merge a pull request while a requested review is pending", tiers: [1] },
+  { id: "sponsor", name: "Public Sponsor", how: "Sponsor someone through GitHub Sponsors", tiers: [1] },
+];
+
+// Accepts "octocat", "@octocat" or a profile URL. Returns "" when it is not a valid username.
+export function parseUser(input) {
+  const name = String(input).trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "").replace(/^@/, "").split(/[/?#]/)[0];
+  return /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(name) ? name : "";
+}
+
+export function progress(tiers, count) {
+  const level = tiers.filter((t) => count >= t).length;
+  const next = tiers[level] ?? null;
+  return { level, next, left: next === null ? 0 : next - count, percent: next === null ? 100 : Math.floor((count / next) * 100) };
+}
