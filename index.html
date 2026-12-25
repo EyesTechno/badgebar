@@ -25,6 +25,7 @@ li header { display: flex; justify-content: space-between; align-items: center; 
 h2 { font-size: 20px; margin: 0; }
 li p, footer { color: var(--soft); margin: 0; font-size: 15px; }
 li input { width: 92px; height: 44px; text-align: center; }
+li input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--hot); cursor: pointer; }
 .count { font-size: 24px; font-weight: 800; }
 .bar { height: 14px; border-radius: 7px; background: var(--track); margin: 12px 0 6px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--hot); border-radius: 7px; transition: width .3s; }
@@ -74,8 +75,10 @@ function row(user, a, counts, own) {
   let value;
   if (a.auto) value = el("span", { className: "count", textContent: counts[a.id].toLocaleString(lang) });
   else {
-    value = el("input", { type: "number", min: 0, value: own[a.id] || 0 }); value.setAttribute("aria-label", t.count(a.name));
-    value.oninput = () => { own[a.id] = Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); };
+    const once = a.tiers.length === 1;
+    value = el("input", once ? { type: "checkbox", checked: own[a.id] > 0 } : { type: "number", min: 0, value: own[a.id] || 0 });
+    value.setAttribute("aria-label", once ? a.name : t.count(a.name));
+    value.oninput = () => { own[a.id] = once ? +value.checked : Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); };
   }
   draw(a.auto ? counts[a.id] : own[a.id] || 0);
   return el("li", {}, el("header", {}, el("div", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text);
