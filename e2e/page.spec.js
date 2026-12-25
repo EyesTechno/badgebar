@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
 
 // GitHub's API is faked, so the tests never touch the network or its request limit.
 const USERS = { octocat: { login: "octocat", prs: 20, stars: 5 }, hubot: { login: "hubot", prs: 12, stars: 40 }, monalisa: { login: "monalisa", prs: 420, stars: 0 } };
@@ -302,5 +303,19 @@ test("never scrolls sideways", async ({ page }) => {
     await expect(page.locator("html")).toHaveAttribute("lang", code);
     await expect(page.getByRole("listitem")).toHaveCount(8);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test("has no accessibility problems that can be checked automatically", async ({ page }) => {
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByRole("listitem")).toHaveCount(8);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.goto("/?user=octocat&vs=hubot");
+    await page.getByLabel("Galaxy Brain count").fill("8");
+    for (const section of await page.locator("summary:visible").all()) await section.click();
+    await expect(item(page, "Pull Shark")).toContainText("Each bar is a day.");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   }
 });
