@@ -16,7 +16,8 @@ input, button { font: inherit; height: 48px; border: 2px solid var(--ink); borde
 form input { flex: 1 1 220px; }
 form button { background: var(--ink); color: var(--bg); font-weight: 700; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
-#status { min-height: 1.5em; color: var(--soft); margin: 0 0 20px; }
+#status { min-height: 1.5em; color: var(--soft); margin: 0 0 12px; }
+#copy { height: 44px; margin-bottom: 20px; cursor: pointer; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { padding: 18px 0; border-top: 2px solid var(--track); }
 li header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
@@ -37,6 +38,7 @@ a { color: inherit; }
 <p>See how close you are to your next GitHub achievement.</p>
 <form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Check</button></form>
 <p id="status" role="status"></p>
+<button id="copy" type="button" hidden>Copy link</button>
 <ul id="list"></ul>
 <footer>Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</footer>
 </main>
@@ -77,7 +79,7 @@ function row(user, a, counts, own) {
 let run = 0;
 async function check(input) {
   const user = parseUser(input), id = ++run;
-  $("list").replaceChildren();
+  $("list").replaceChildren(); $("copy").hidden = true;
   if (!user) { $("status").textContent = "Type a valid GitHub username."; return; }
   $("status").textContent = "Checking…";
   try {
@@ -92,9 +94,14 @@ async function check(input) {
     const own = read(user);
     $("list").replaceChildren(...ACHIEVEMENTS.map((a) => row(user, a, counts, own)));
     history.replaceState(null, "", "?user=" + user);
+    $("copy").hidden = false;
   } catch (e) { if (id === run) $("status").textContent = e.message; }
 }
 $("form").onsubmit = (e) => { e.preventDefault(); check($("user").value); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); $("status").textContent = "Link copied."; }
+  catch { $("status").textContent = "Copy it from the address bar: this browser blocked the button."; }
+};
 const first = new URLSearchParams(location.search).get("user");
 if (first) { $("user").value = first; check(first); }
 </script>
