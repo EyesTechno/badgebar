@@ -87,7 +87,10 @@ async function api(path) {
   } catch { /* blocked storage */ }
   const r = await fetch("https://api.github.com/" + path, { headers: { Accept: "application/vnd.github+json" } }).catch(() => { throw new Error(t.offline); });
   if (r.status === 404) throw new Error(t.missing);
-  if (r.status === 403 || r.status === 429) throw new Error(t.limit);
+  if (r.status === 403 || r.status === 429) {
+    const reset = Number(r.headers.get("x-ratelimit-reset")) * 1000;
+    throw new Error(t.limit(reset ? new Date(reset).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : ""));
+  }
   if (!r.ok) throw new Error(t.failed);
   const data = await r.json();
   try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch { /* blocked storage */ }
