@@ -256,6 +256,12 @@ $("file").onchange = async () => {
   if (view) { view.own = { ...view.own, ...found.users[view.user.toLowerCase()] }; if (!$("options").hidden) render(); }
   $("move-status").textContent = kept ? t.loaded(names.join(", ")) + (found.skipped ? " " + t.skipped : "") : t.notSaved;
 };
+// Another tab changed the counts of this user: show them, so the next edit here does not undo them.
+addEventListener("storage", (e) => {
+  if (!view || (e.key !== null && e.key !== "badgebar:" + view.user.toLowerCase())) return;
+  view.own = read(view.user);
+  if (!$("options").hidden) render();
+});
 const first = new URLSearchParams(location.search).get("user");
 const vs = new URLSearchParams(location.search).get("vs") || "";
 if (first) { $("user").value = first; $("rival").value = vs; check(first, vs); }

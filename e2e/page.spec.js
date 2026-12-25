@@ -4,8 +4,8 @@ import { test, expect } from "@playwright/test";
 // GitHub's API is faked, so the tests never touch the network or its request limit.
 const USERS = { octocat: { login: "octocat", prs: 20, stars: 5 }, hubot: { login: "hubot", prs: 12, stars: 40 } };
 
-test.beforeEach(async ({ page }) => {
-  await page.route("https://api.github.com/**", (route) => {
+const fakeApi = (page) =>
+  page.route("https://api.github.com/**", (route) => {
     const url = new URL(route.request().url()), q = url.searchParams.get("q") || "";
     const name = url.pathname.startsWith("/users/") ? url.pathname.split("/")[2] : q.match(/(?:author|user):(\S+)/)[1];
     const user = USERS[name.toLowerCase()];
@@ -14,7 +14,8 @@ test.beforeEach(async ({ page }) => {
     if (url.pathname === "/search/repositories") return route.fulfill({ json: { items: [{ stargazers_count: user.stars }] } });
     return route.fulfill({ json: { login: user.login } });
   });
-});
+
+test.beforeEach(({ page }) => fakeApi(page));
 
 const item = (page, name) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name }) });
 
@@ -98,6 +99,21 @@ test("survives broken files and broken saved counts", async ({ page }) => {
   await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat. Some values were not valid and were left out.");
   await expect(page.getByRole("checkbox", { name: "YOLO" })).toBeChecked();
   await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("0");
+});
+
+test("two tabs do not undo each other's counts", async ({ page, context }) => {
+  const other = await context.newPage();
+  await fakeApi(other);
+  for (const tab of [page, other]) {
+    await tab.goto("/?user=octocat");
+    await expect(tab.getByRole("listitem")).toHaveCount(8);
+  }
+  await page.getByLabel("Galaxy Brain count").fill("8");
+  await expect(other.getByLabel("Galaxy Brain count")).toHaveValue("8");
+  await other.getByLabel("Pair Extraordinaire count").fill("3");
+  await page.reload();
+  await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("3");
 });
 
 test("hides the unlocked achievements", async ({ page }) => {
