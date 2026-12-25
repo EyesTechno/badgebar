@@ -1,0 +1,9 @@
+{
+  "name": "badgebar",
+  "version": "0.1.0",
+  "description": "See how close you are to your next GitHub achievement",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}
