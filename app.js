@@ -165,7 +165,7 @@ $("load").onclick = () => $("file").click();
 $("file").onchange = async () => {
   const file = $("file").files[0];
   if (!file) return;
-  const found = file.size < 1e6 ? fromFile(await file.text().catch(() => ""), dayOf(new Date())) : null;
+  const found = file.size < 2e7 ? fromFile(await file.text().catch(() => ""), dayOf(new Date())) : null;
   $("file").value = "";
   if (!found) { $("move-status").textContent = t.badFile; return; }
   const saved = savedUsers(), changed = conflicts(saved, found.users), names = [...new Set([...Object.keys(found.users), ...Object.keys(found.history)])];
