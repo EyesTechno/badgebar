@@ -6,6 +6,8 @@ See how close you are to your next GitHub achievement.
 
 Type a GitHub username and get a progress bar for each achievement, with what is left for the next tier. You can link straight to a profile: `https://eyestechno.github.io/badgebar/?user=octocat`
 
+The page is in English and Spanish, and follows the language of your browser.
+
 ## What it can and cannot see
 
 | Achievement | Source |
@@ -36,5 +38,7 @@ npm test
 ## Contributing
 
 Found a wrong threshold or a missing achievement? Open an issue, or edit the list in `progress.js`.
+
+Want it in your language? Copy the `en` texts in `i18n.js`, translate them and add them to `TEXTS`. The tests tell you if something is missing.
 
 Not affiliated with GitHub. Released under the MIT License.
