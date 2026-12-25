@@ -22,13 +22,15 @@ form input { flex: 1 1 220px; }
 form button { background: var(--ink); color: var(--bg); font-weight: 700; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
 #status { min-height: 1.5em; color: var(--soft); margin: 0 0 12px; }
+#total { font-size: 24px; font-weight: 800; margin: 0 0 16px; }
+#total:empty { display: none; }
 #copy { height: 44px; margin-bottom: 20px; cursor: pointer; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { padding: 18px 0; border-top: 2px solid var(--track); }
 li header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 h2 { font-size: 20px; margin: 0; }
 li p, footer { color: var(--soft); margin: 0; font-size: 15px; }
-li input { width: 92px; height: 44px; text-align: center; }
+li input { flex: none; width: 92px; height: 44px; text-align: center; }
 li input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--hot); cursor: pointer; }
 .count { font-size: 24px; font-weight: 800; }
 .bar { height: 14px; border-radius: 7px; background: var(--track); margin: 12px 0 6px; overflow: hidden; }
@@ -45,6 +47,7 @@ a { color: inherit; }
 <form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="go">Check</button></form>
 <p id="status" role="status"></p>
 <button id="copy" type="button" hidden>Copy link</button>
+<p id="total"></p>
 <ul id="list"></ul>
 <footer id="foot">Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.</footer>
 </main>
@@ -67,6 +70,11 @@ async function api(path) {
   return r.json();
 }
 
+function total(counts, own) {
+  const done = ACHIEVEMENTS.filter((a) => (a.auto ? counts[a.id] : own[a.id] || 0) >= a.tiers[0]).length;
+  $("total").textContent = t.total(done, ACHIEVEMENTS.length);
+}
+
 function row(user, a, counts, own) {
   const fill = el("i"), text = el("p"), bar = el("div", { className: "bar" }, fill);
   bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", a.name);
@@ -82,7 +90,7 @@ function row(user, a, counts, own) {
     const once = a.tiers.length === 1;
     value = el("input", once ? { type: "checkbox", checked: own[a.id] > 0 } : { type: "number", min: 0, value: own[a.id] || 0 });
     value.setAttribute("aria-label", once ? a.name : t.count(a.name));
-    value.oninput = () => { own[a.id] = once ? +value.checked : Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); };
+    value.oninput = () => { own[a.id] = once ? +value.checked : Math.max(0, Math.floor(+value.value || 0)); save(user, own); draw(own[a.id]); total(counts, own); };
   }
   draw(a.auto ? counts[a.id] : own[a.id] || 0);
   return el("li", {}, el("header", {}, el("div", {}, el("h2", { textContent: a.name }), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text);
@@ -91,7 +99,7 @@ function row(user, a, counts, own) {
 let run = 0;
 async function check(input) {
   const user = parseUser(input), id = ++run;
-  $("list").replaceChildren(); $("copy").hidden = true;
+  $("list").replaceChildren(); $("copy").hidden = true; $("total").textContent = "";
   if (!user) { $("status").textContent = t.invalid; return; }
   $("status").textContent = t.checking;
   try {
@@ -105,6 +113,7 @@ async function check(input) {
     $("status").textContent = t.progress(profile.login);
     const own = read(user);
     $("list").replaceChildren(...ACHIEVEMENTS.map((a) => row(user, a, counts, own)));
+    total(counts, own);
     history.replaceState(null, "", "?user=" + user);
     $("copy").hidden = false;
   } catch (e) { if (id === run) $("status").textContent = e.message; }
