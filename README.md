@@ -11,7 +11,7 @@ Type a GitHub username and get a progress bar for each achievement, with what is
 | Achievement | Source |
 | --- | --- |
 | Pull Shark, Starstruck | GitHub's public API |
-| Pair Extraordinaire, Galaxy Brain, Quickdraw, YOLO, Public Sponsor | You type your count |
+| Pair Extraordinaire, Galaxy Brain, Quickdraw, YOLO, Public Sponsor, Finishing Touch | You type your count |
 
 - It only counts public activity.
 - The counts you type stay in your browser.
