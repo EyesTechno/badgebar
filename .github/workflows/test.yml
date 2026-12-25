@@ -19,6 +19,13 @@ jobs:
       - run: npm test
   page:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, projects: --project=desktop --project=narrow }
+          - { browser: firefox, projects: --project=firefox }
+          - { browser: webkit, projects: --project=webkit }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,5 +33,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:page
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:page -- ${{ matrix.projects }}
