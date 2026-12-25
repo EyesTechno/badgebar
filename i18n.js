@@ -17,6 +17,17 @@ const en = {
   count: (name) => `${name} count`,
   total: (n, all) => `${n} of ${all} unlocked`,
   how: {},
+  tip: "Tip",
+  tips: {
+    "pull-shark": "Send your changes through a pull request instead of committing straight to main.",
+    starstruck: "Build something useful, explain it well in the README and share it where its users are.",
+    pair: "Work on a commit with someone and add a Co-authored-by line for them. The badge can take days to show.",
+    "galaxy-brain": "Answer questions in the Discussions of any project. The GitHub Community forum does not count.",
+    quickdraw: "Open an issue for something you have just fixed, and close it.",
+    yolo: "Request a review on your own pull request and merge it before the review arrives.",
+    sponsor: "Pick a developer whose work you use and make the sponsorship public.",
+    "finishing-touch": "Merge a change that makes a page look or read better. GitHub decides which ones count.",
+  },
 };
 
 const es = {
@@ -45,6 +56,17 @@ const es = {
     yolo: "Fusiona un pull request con una revisión pedida y pendiente",
     sponsor: "Patrocina a alguien con GitHub Sponsors",
     "finishing-touch": "Fusiona pull requests que mejoren una interfaz",
+  },
+  tip: "Consejo",
+  tips: {
+    "pull-shark": "Envía tus cambios con un pull request en vez de subirlos directos a main.",
+    starstruck: "Haz algo útil, explícalo bien en el README y compártelo donde estén sus usuarios.",
+    pair: "Haz un commit con alguien y añade una línea Co-authored-by con sus datos. La insignia puede tardar días en salir.",
+    "galaxy-brain": "Responde preguntas en las Discussions de cualquier proyecto. El foro GitHub Community no cuenta.",
+    quickdraw: "Abre un issue de algo que acabas de arreglar y ciérralo.",
+    yolo: "Pide revisión en tu propio pull request y fusiónalo antes de que llegue.",
+    sponsor: "Elige a alguien cuyo trabajo uses y haz público el patrocinio.",
+    "finishing-touch": "Fusiona un cambio que haga una página más bonita o más clara. GitHub decide cuáles cuentan.",
   },
 };
 
