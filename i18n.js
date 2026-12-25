@@ -7,6 +7,7 @@ const en = {
   offline: "Could not reach GitHub. Check your connection.",
   limit: (time) => `GitHub's request limit was reached. Try again ${time ? `at ${time}` : "later"}.`, failed: "GitHub returned an error. Try again later.",
   foot: "Pull requests and stars come from GitHub's public API. The rest is not public, so type your own count: it stays in this browser. Not affiliated with GitHub.",
+  language: "Language",
   tiers: { Base: "Base", Bronze: "Bronze", Silver: "Silver", Gold: "Gold" },
   near: "Closest first",
   hide: "Hide unlocked",
@@ -42,6 +43,7 @@ const es = {
   offline: "No se pudo conectar con GitHub. Revisa tu conexión.",
   limit: (time) => `Se ha llegado al límite de consultas de GitHub. Prueba ${time ? `a las ${time}` : "más tarde"}.`, failed: "GitHub ha devuelto un error. Prueba más tarde.",
   foot: "Los pull requests y las estrellas salen de la API pública de GitHub. El resto no es público, así que escribe tú la cantidad: se queda en este navegador. Sin relación con GitHub.",
+  language: "Idioma",
   tiers: { Base: "Base", Bronze: "Bronce", Silver: "Plata", Gold: "Oro" },
   near: "Primero lo que tengo más cerca",
   hide: "Ocultar los conseguidos",
@@ -86,6 +88,7 @@ const fr = {
   offline: "Impossible de joindre GitHub. Vérifie ta connexion.",
   limit: (time) => `La limite de requêtes de GitHub est atteinte. Réessaie ${time ? `à ${time}` : "plus tard"}.`, failed: "GitHub a renvoyé une erreur. Réessaie plus tard.",
   foot: "Les pull requests et les étoiles viennent de l'API publique de GitHub. Le reste n'est pas public : saisis ton nombre, il reste dans ce navigateur. Sans lien avec GitHub.",
+  language: "Langue",
   tiers: { Base: "Base", Bronze: "Bronze", Silver: "Argent", Gold: "Or" },
   near: "Les plus proches d'abord",
   hide: "Masquer les succès obtenus",
@@ -130,6 +133,7 @@ const it = {
   offline: "Impossibile raggiungere GitHub. Controlla la connessione.",
   limit: (time) => `Hai raggiunto il limite di richieste di GitHub. Riprova ${time ? `alle ${time}` : "più tardi"}.`, failed: "GitHub ha restituito un errore. Riprova più tardi.",
   foot: "Le pull request e le stelle arrivano dall'API pubblica di GitHub. Il resto non è pubblico: scrivi tu il numero, resta in questo browser. Non affiliato a GitHub.",
+  language: "Lingua",
   tiers: { Base: "Base", Bronze: "Bronzo", Silver: "Argento", Gold: "Oro" },
   near: "Prima i più vicini",
   hide: "Nascondi quelli ottenuti",
@@ -174,6 +178,7 @@ const pt = {
   offline: "Não foi possível ligar ao GitHub. Verifica a tua ligação.",
   limit: (time) => `O limite de pedidos do GitHub foi atingido. Tenta ${time ? `às ${time}` : "mais tarde"}.`, failed: "O GitHub devolveu um erro. Tenta mais tarde.",
   foot: "Os pull requests e as estrelas vêm da API pública do GitHub. O resto não é público, por isso escreve tu o número: fica neste navegador. Sem relação com o GitHub.",
+  language: "Idioma",
   tiers: { Base: "Base", Bronze: "Bronze", Silver: "Prata", Gold: "Ouro" },
   near: "Primeiro as mais próximas",
   hide: "Ocultar as conseguidas",
@@ -212,5 +217,7 @@ const pt = {
 
 export const TEXTS = { en, es, fr, it, pt };
 export const pick = (languages) => languages.map((l) => l.slice(0, 2).toLowerCase()).find((l) => l in TEXTS) || "en";
-export const lang = pick(globalThis.navigator?.languages || []);
+// A language chosen on the page wins over the browser's.
+const chosen = () => { try { return [localStorage.getItem("badgebar-lang") || ""]; } catch { return []; } };
+export const lang = pick([...chosen(), ...(globalThis.navigator?.languages || [])]);
 export const t = TEXTS[lang];
