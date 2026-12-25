@@ -2,6 +2,7 @@
 const en = {
   lead: "Your GitHub achievements, as progress bars.",
   user: "GitHub username", check: "See my progress", copy: "Copy link", copied: "Link copied.",
+  image: "Download image", typed: "Typed by hand, not checked with GitHub",
   blocked: "Copy it from the address bar: this browser blocked the button.",
   checking: "Checking…", invalid: "Type a valid GitHub username.", missing: "That user does not exist.",
   offline: "Could not reach GitHub. Check your connection.",
@@ -53,6 +54,7 @@ const en = {
 const es = {
   lead: "Tus logros de GitHub, en barras.",
   user: "Usuario de GitHub", check: "Ver mi progreso", copy: "Copiar enlace", copied: "Enlace copiado.",
+  image: "Descargar imagen", typed: "Escrito a mano, sin comprobar con GitHub",
   blocked: "Cópialo de la barra de direcciones: este navegador ha bloqueado el botón.",
   checking: "Consultando…", invalid: "Escribe un usuario de GitHub válido.", missing: "Ese usuario no existe.",
   offline: "No se pudo conectar con GitHub. Revisa tu conexión.",
@@ -113,6 +115,7 @@ const es = {
 const fr = {
   lead: "Tes succès GitHub, en barres.",
   user: "Nom d'utilisateur GitHub", check: "Voir ma progression", copy: "Copier le lien", copied: "Lien copié.",
+  image: "Télécharger l'image", typed: "Saisi à la main, non vérifié avec GitHub",
   blocked: "Copie-le depuis la barre d'adresse : ce navigateur a bloqué le bouton.",
   checking: "Vérification…", invalid: "Écris un nom d'utilisateur GitHub valide.", missing: "Cet utilisateur n'existe pas.",
   offline: "Impossible de joindre GitHub. Vérifie ta connexion.",
@@ -173,6 +176,7 @@ const fr = {
 const it = {
   lead: "I tuoi obiettivi GitHub, in barre.",
   user: "Utente GitHub", check: "Vedi i miei progressi", copy: "Copia il link", copied: "Link copiato.",
+  image: "Scarica l'immagine", typed: "Scritto a mano, non verificato con GitHub",
   blocked: "Copialo dalla barra degli indirizzi: questo browser ha bloccato il pulsante.",
   checking: "Controllo…", invalid: "Scrivi un utente GitHub valido.", missing: "Questo utente non esiste.",
   offline: "Impossibile raggiungere GitHub. Controlla la connessione.",
@@ -233,6 +237,7 @@ const it = {
 const pt = {
   lead: "As tuas conquistas do GitHub, em barras.",
   user: "Utilizador do GitHub", check: "Ver o meu progresso", copy: "Copiar link", copied: "Link copiado.",
+  image: "Descarregar imagem", typed: "Escrito à mão, sem confirmar com o GitHub",
   blocked: "Copia-o da barra de endereços: este navegador bloqueou o botão.",
   checking: "A verificar…", invalid: "Escreve um utilizador do GitHub válido.", missing: "Esse utilizador não existe.",
   offline: "Não foi possível ligar ao GitHub. Verifica a tua ligação.",

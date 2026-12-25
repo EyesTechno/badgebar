@@ -12,6 +12,8 @@ You can also sort by the closest achievement, hide the unlocked ones and open a 
 
 The page is in English, Spanish, French, Italian and Portuguese, and follows the language of your browser. You can change it at the bottom of the page.
 
+To share it, copy the link or download an image. The link only shows what GitHub makes public; the image also has the counts you typed, marked as such.
+
 ## What it can and cannot see
 
 | Achievement | Source |

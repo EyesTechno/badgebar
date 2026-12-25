@@ -1,9 +1,10 @@
 import { ACHIEVEMENTS, TIERS, parseUser, progress } from "./progress.js";
 import { conflicts, fromFile, hasCounts, toFile } from "./counts.js";
 import { barChart, lineChart, showDay } from "./chart.js";
-import { $, confetti, el } from "./dom.js";
+import { $, confetti, download, el } from "./dom.js";
 import { load, merged } from "./github.js";
 import { addDay, dayOf, estimate, mergeHistory, points } from "./history.js";
+import { drawCard } from "./image.js";
 import { lang, t, TEXTS } from "./i18n.js";
 import { forget, isAbout, read, readAll, readAllGoals, readAllHistory, readGoals, readHistory, save, saveGoals, saveHistory } from "./storage.js";
 import { timeline } from "./timeline.js";
@@ -131,7 +132,7 @@ function render() {
 $("near").onchange = $("hide").onchange = render;
 
 function reset() {
-  $("list").replaceChildren(); $("start").hidden = $("clear").hidden = $("copy").hidden = $("options").hidden = true;
+  $("list").replaceChildren(); $("start").hidden = $("clear").hidden = $("copy").hidden = $("image").hidden = $("options").hidden = true;
   $("total").textContent = $("status").textContent = ""; document.title = "BadgeBar";
 }
 
@@ -159,16 +160,22 @@ async function check(input, other = "", { add = true, typed = false } = {}) {
     // Only a typed username is remembered, not the demo or a shared link.
     if (typed) try { localStorage.setItem("badgebar-last", login); } catch { /* blocked storage */ }
     const own = read(user), past = readHistory(user), goals = readGoals(user);
-    view = { user, counts, own, rival, history: past, goals, kept: typed || hasCounts(own) || past.length > 0 || Object.keys(goals).length > 0 };
+    view = { user, login, counts, own, rival, history: past, goals, kept: typed || hasCounts(own) || past.length > 0 || Object.keys(goals).length > 0 };
     record();
     render();
     if (ACHIEVEMENTS.some((a) => isGold(a, a.auto ? counts[a.id] : own[a.id] || 0))) confetti();
     const link = "?user=" + user + (rival ? "&vs=" + rival.login : "");
     if (link !== location.search) history[add ? "pushState" : "replaceState"](null, "", link);
-    $("copy").hidden = $("options").hidden = false;
+    $("copy").hidden = $("image").hidden = $("options").hidden = false;
   } catch (e) { if (id === run) $("status").textContent = e.message; }
 }
 $("form").onsubmit = (e) => { e.preventDefault(); check($("user").value, $("rival").value, { typed: true }); };
+$("image").textContent = t.image;
+$("image").onclick = () => {
+  const { login, counts, own } = view;
+  const card = drawCard({ login, summary: $("total").textContent, amount: (a) => (a.auto ? counts[a.id] : own[a.id] || 0), dark: matchMedia("(prefers-color-scheme: dark)").matches });
+  card.toBlob((blob) => { if (blob) download(blob, `badgebar-${login}.png`); });
+};
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); $("status").textContent = t.copied; }
   catch { $("status").textContent = t.blocked; }
@@ -184,9 +191,7 @@ $("save").onclick = () => {
   const users = savedUsers(), past = readAllHistory(), goals = readAllGoals(), any = [users, past, goals].some((x) => Object.keys(x).length);
   $("move-status").textContent = any ? "" : t.none;
   if (!any) return;
-  const url = URL.createObjectURL(new Blob([toFile(users, past, goals)], { type: "application/json" }));
-  el("a", { href: url, download: "badgebar-counts.json" }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  download(new Blob([toFile(users, past, goals)], { type: "application/json" }), "badgebar-counts.json");
 };
 $("load").onclick = () => $("file").click();
 $("file").onchange = async () => {
