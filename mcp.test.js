@@ -106,6 +106,17 @@ test("says what is public, and that the rest is unknown", async (t) => {
   assert.equal(asked().length, 3, "the answers are kept");
 });
 
+test("counts for someone without repositories, and does not search in them", async (t) => {
+  const { call, asked } = await start(t);
+  const { get } = await call({ username: "newcomer" });
+  assert.equal(get("pull-shark").count, 1);
+  assert.equal(get("starstruck").count, 0);
+  assert.deepEqual(
+    asked().map(({ path }) => path),
+    ["/users/newcomer", "/search/issues"],
+  );
+});
+
 test("starts from the tier on the profile, unless the count is higher", async (t) => {
   const { call } = await start(t);
   const { get } = await call({

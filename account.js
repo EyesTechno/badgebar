@@ -11,21 +11,22 @@ const mergeDates = ({ total_count, items }) => ({
 });
 
 export function reader({ api, t }) {
+  // The stars of the repository that has the most.
+  async function mostStars(user) {
+    const byStars = `per_page=1&sort=stars&order=desc&q=${encodeURIComponent(`user:${user}`)}`;
+    const { items } = await api(`search/repositories?${byStars}`);
+    return items[0]?.stargazers_count || 0;
+  }
+
   async function load(user) {
     const profile = await api("users/" + user);
     if (profile.type === "Organization") throw new Error(t.organization(profile.login));
-    const byStars = `per_page=1&sort=stars&order=desc&q=${encodeURIComponent(`user:${user}`)}`;
-    const [pullRequests, repositories] = await Promise.all([
+    const [pullRequests, stars] = await Promise.all([
       api(`search/issues?per_page=1&q=${mergedBy(user)}`),
-      api(`search/repositories?${byStars}`),
+      // GitHub answers with an error to a search in the repositories of someone who has none.
+      profile.public_repos === 0 ? 0 : mostStars(user),
     ]);
-    return {
-      login: profile.login,
-      counts: {
-        "pull-shark": pullRequests.total_count,
-        starstruck: repositories.items[0]?.stargazers_count || 0,
-      },
-    };
+    return { login: profile.login, counts: { "pull-shark": pullRequests.total_count, starstruck: stars } };
   }
 
   // When each merged pull request was merged. At most 3 requests of 100, the last ones opened first,

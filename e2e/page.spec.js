@@ -9,6 +9,7 @@ const USERS = {
   octocat: { login: "octocat", prs: 20, stars: 5 },
   hubot: { login: "hubot", prs: 12, stars: 40 },
   monalisa: { login: "monalisa", prs: 420, stars: 0 },
+  newcomer: { login: "newcomer", prs: 1, stars: 0, repositories: 0 },
   github: { login: "github", type: "Organization", prs: 0, stars: 9000 },
 };
 
@@ -31,8 +32,11 @@ function answer({ pathname, searchParams }) {
   const user = USERS[name.toLowerCase()];
   if (!user) return { status: 404, json: {} };
   if (pathname === "/search/issues") return { json: mergedPage(user, searchParams) };
-  if (pathname === "/search/repositories") return { json: { items: [{ stargazers_count: user.stars }] } };
-  return { json: { login: user.login, type: user.type || "User" } };
+  const { login, type = "User", stars, repositories = 1 } = user;
+  if (pathname === "/search/repositories") {
+    return repositories ? { json: { items: [{ stargazers_count: stars }] } } : { status: 422, json: {} };
+  }
+  return { json: { login, type, public_repos: repositories } };
 }
 
 const fakeApi = (page) =>
@@ -513,6 +517,13 @@ test("hides the unlocked achievements", async ({ page }) => {
   await page.getByLabel("Hide unlocked").check();
   await expect(item(page, "Pull Shark")).toHaveCount(0);
   await expect(page.getByRole("listitem")).toHaveCount(7);
+});
+
+test("shows the progress of someone without repositories", async ({ page }) => {
+  await page.goto("/?user=newcomer");
+  await expect(status(page)).toHaveText("Progress for newcomer");
+  await expect(item(page, "Pull Shark")).toContainText("50%, at most 1 to go for base");
+  await expect(item(page, "Starstruck")).toContainText("0%, at most 16 to go for base");
 });
 
 test("explains invalid and missing users", async ({ page }) => {

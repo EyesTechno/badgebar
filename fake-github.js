@@ -2,6 +2,7 @@
 const USERS = {
   octocat: { login: "octocat", prs: 20, stars: 5 },
   monalisa: { login: "monalisa", prs: 2000, stars: 0 },
+  newcomer: { login: "newcomer", prs: 1, stars: 0, repositories: 0 },
   github: { login: "github", type: "Organization" },
 };
 
@@ -32,10 +33,12 @@ const SPECIAL = {
   later: () => reply(429, { "retry-after": "30" }),
 };
 
-function numbersOf(user, path) {
-  if (path === "/search/issues") return { total_count: user.prs, items: [] };
-  if (path === "/search/repositories") return { items: user.stars ? [{ stargazers_count: user.stars }] : [] };
-  return { login: user.login, type: user.type ?? "User" };
+function numbersOf({ login, type = "User", prs, stars, repositories = 1 }, path) {
+  if (path === "/search/issues") return Response.json({ total_count: prs, items: [] });
+  if (path === "/search/repositories") {
+    return repositories ? Response.json({ items: stars ? [{ stargazers_count: stars }] : [] }) : reply(422);
+  }
+  return Response.json({ login, type, public_repos: repositories });
 }
 
 function nameIn({ pathname, searchParams }) {
@@ -49,5 +52,5 @@ globalThis.fetch = async (address, { headers, signal }) => {
   console.error(`ASKED ${JSON.stringify({ host: url.hostname, path: url.pathname, token: hasToken })}`);
   const name = nameIn(url).toLowerCase();
   if (Object.hasOwn(SPECIAL, name)) return SPECIAL[name](url.pathname, signal);
-  return Object.hasOwn(USERS, name) ? Response.json(numbersOf(USERS[name], url.pathname)) : reply(404);
+  return Object.hasOwn(USERS, name) ? numbersOf(USERS[name], url.pathname) : reply(404);
 };
