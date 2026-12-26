@@ -119,6 +119,36 @@ test("starts the bars from the tier on the profile", async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem("badgebar-tiers:octocat"))).toBeNull();
 });
 
+test("explains why a badge can be late only when the count reaches its tier", async ({ page }) => {
+  await page.goto("/?user=octocat");
+  const late = page.locator("summary:visible", { hasText: "Don't see the" }), shark = item(page, "Pull Shark"), pair = item(page, "Pair Extraordinaire");
+  await expect(late).toHaveText(["Don't see the bronze badge on the profile?"]);
+  // With the keyboard: open it, and go through its links.
+  await late.press("Enter");
+  await expect(shark.getByText("cannot see the badge")).toBeVisible();
+  const thread = shark.getByRole("link", { name: "GitHub's thread about the delays" });
+  await expect(thread).toHaveAttribute("href", "https://github.com/orgs/community/discussions/203416");
+  await expect(shark.getByRole("link", { name: "Profile settings" })).toHaveAttribute("href", "https://github.com/settings/profile");
+  expect((await thread.boundingBox()).height).toBeGreaterThanOrEqual(40);
+
+  // Whoever sees that tier, or a higher one, has nothing to wait for.
+  const seen = page.getByRole("combobox", { name: "Tier on the profile: Pull Shark" });
+  await seen.selectOption("Base");
+  await expect(late).toHaveCount(1);
+  await seen.selectOption("Bronze (x2)");
+  await expect(late).toHaveCount(0);
+
+  await page.getByLabel("Pair Extraordinaire count").fill("1");
+  await expect(pair.locator("summary:visible").first()).toHaveText("Don't see the base badge on the profile?");
+  await page.getByLabel("Pair Extraordinaire count").fill("10");
+  await expect(late).toHaveText(["Don't see the bronze badge on the profile?"]);
+  await page.getByLabel("Pair Extraordinaire count").fill("0");
+  await expect(late).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "YOLO" }).check();
+  await page.getByRole("combobox", { name: "Tier on the profile: Galaxy Brain" }).selectOption("Gold (x4)");
+  await expect(late).toHaveCount(0);
+});
+
 test("says that the link does not have the chosen tiers", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.copied = text; } } }));
   await page.goto("/?user=octocat");
@@ -453,6 +483,8 @@ test("never scrolls sideways", async ({ page }) => {
     await page.locator("#lang").selectOption(code);
     await expect(page.locator("html")).toHaveAttribute("lang", code);
     await expect(page.getByRole("listitem")).toHaveCount(8);
+    await item(page, "Pull Shark").locator("summary:visible").first().click();
+    await expect(page.locator('a[href$="/discussions/203416"]:visible')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });

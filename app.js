@@ -1,11 +1,11 @@
-import { ACHIEVEMENTS, TIERS, parseUser, progress, standing } from "./progress.js";
+import { ACHIEVEMENTS, TIERS, ahead, parseUser, progress, standing } from "./progress.js";
 import { conflicts, fromFile, hasCounts, mergeTiers, toFile } from "./counts.js";
 import { barChart, lineChart, showDay } from "./chart.js";
 import { $, confetti, download, el } from "./dom.js";
 import { load, merged } from "./github.js";
 import { addDay, dayOf, estimate, mergeHistory, points } from "./history.js";
 import { drawCard } from "./image.js";
-import { lang, t, TEXTS } from "./i18n.js";
+import { DELAYS, lang, t, TEXTS } from "./i18n.js";
 import { forget, isAbout, read, readAll, readAllGoals, readAllHistory, readAllTiers, readGoals, readHistory, readTiers, save, saveGoals, saveHistory, saveTiers } from "./storage.js";
 import { timeline } from "./timeline.js";
 
@@ -77,15 +77,26 @@ function mergedOverTime(user) {
   return box;
 }
 
+// Why a badge can be missing on the profile. The page cannot see badges, so it asks.
+function lateFor(a) {
+  const ask = el("summary"), box = el("details", {}, ask, el("p", { textContent: t.lateWhy }), el("a", { href: DELAYS, textContent: t.lateThread }), " ", el("a", { href: "https://github.com/settings/profile", textContent: t.lateSettings }));
+  const draw = () => {
+    const count = a.auto ? view.counts[a.id] : view.own[a.id];
+    box.hidden = !ahead(a.tiers, count, view.tiers[a.id]);
+    if (!box.hidden) ask.textContent = t.late(t.tiers[TIERS[progress(a.tiers, count).level - 1]].toLowerCase());
+  };
+  return { box, draw };
+}
+
 function row(user, a, counts, own, rival) {
   const medal = el("span", { className: "medal", hidden: true, role: "img", ariaLabel: t.tiers.Gold });
   const fill = el("i"), text = el("p"), bar = el("div", { className: "bar" }, fill);
   bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", a.name);
   const line = el("div"), trend = el("details", {}, el("summary", { textContent: t.history }), line);
-  const goal = a.tiers.length > 1 ? goalFor(a, () => draw()) : null, guess = el("p"), from = el("p");
+  const goal = a.tiers.length > 1 ? goalFor(a, () => draw()) : null, guess = el("p"), from = el("p"), late = lateFor(a);
   const draw = () => {
     const { n, floor } = known(a), most = a.auto || floor;
-    goal?.draw(n, most);
+    goal?.draw(n, most); late.draw();
     const days = a.tiers.length > 1 ? points(view.history, a.id) : [];
     trend.hidden = !days.length; line.replaceChildren(...(days.length ? lineChart(days) : []));
     // Towards the goal if there is one still to reach, or else the next tier.
@@ -116,7 +127,7 @@ function row(user, a, counts, own, rival) {
     const other = rival.counts[a.id], gap = counts[a.id] - other;
     versus.textContent = `vs ${rival.login}: ${other.toLocaleString(lang)} (${gap > 0 ? "+" : ""}${gap.toLocaleString(lang)})`;
   }
-  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, from, ...(goal ? [tierFor(a, () => draw()), goal.line] : []), guess, versus, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })), ...(goal ? [goal.choose] : []), trend, ...(a.id === "pull-shark" && counts[a.id] ? [mergedOverTime(user)] : []));
+  return el("li", {}, el("header", {}, el("div", {}, el("h2", {}, a.name + " ", medal), el("p", { textContent: t.how[a.id] || a.how })), value), bar, text, from, ...(goal ? [tierFor(a, () => draw()), goal.line] : []), guess, versus, late.box, el("details", {}, el("summary", { textContent: t.tip }), el("p", { textContent: t.tips[a.id] })), ...(goal ? [goal.choose] : []), trend, ...(a.id === "pull-shark" && counts[a.id] ? [mergedOverTime(user)] : []));
 }
 
 for (const code of Object.keys(TEXTS)) $("lang").append(el("option", { value: code, lang: code, selected: code === lang, textContent: new Intl.DisplayNames(code, { type: "language" }).of(code) }));

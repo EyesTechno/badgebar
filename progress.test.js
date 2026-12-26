@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ACHIEVEMENTS, parseUser, progress, standing } from "./progress.js";
+import { ACHIEVEMENTS, ahead, parseUser, progress, standing } from "./progress.js";
 
 test("reads usernames, mentions and profile URLs", () => {
   for (const s of ["octocat", " @octocat ", "https://github.com/octocat", "github.com/octocat/repo?tab=x"]) assert.equal(parseUser(s), "octocat");
@@ -36,4 +36,10 @@ test("never starts below the tier seen on the profile", () => {
   assert.deepEqual(standing(tiers, 128, 2), { n: 128, floor: false });
   assert.deepEqual(standing(tiers, 5, undefined), { n: 5, floor: false });
   assert.deepEqual(standing(tiers, undefined, undefined), { n: undefined, floor: false });
+});
+
+test("knows when the count is ahead of the profile", () => {
+  const tiers = [2, 16, 128, 1024];
+  for (const [count, tier, expected] of [[1, undefined, false], [undefined, undefined, false], [2, undefined, true], [20, 0, true], [20, 1, false], [20, 3, false], [undefined, 2, false], [2000, 3, false], [2000, 2, true]]) assert.equal(ahead(tiers, count, tier), expected, `${count}, ${tier}`);
+  assert.equal(ahead([1], 1), false, "a tick says that the badge is there");
 });

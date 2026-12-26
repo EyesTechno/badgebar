@@ -60,6 +60,13 @@ test("starts from the tier on the profile, unless the count is higher", async (t
   assert.deepEqual([best.tier, best.source, best.left_is_at_most], ["gold", "public_api", false]);
 });
 
+test("explains a late badge only when a count reaches a tier that nobody saw", async (t) => {
+  const { call } = await start(t), late = async (args) => (await call({ username: "octocat", ...args })).notes.find((note) => note.includes("discussions/203416"));
+  assert.match(await late({}), /^If the profile does not show the tier of Pull Shark: .*cannot see the badge.*a week or more/);
+  assert.match(await late({ profile_tiers: { "pull-shark": "base" }, counts: { pair: 1, yolo: 1 } }), /the tier of Pull Shark, Pair Extraordinaire:/);
+  assert.equal(await late({ profile_tiers: { "pull-shark": "bronze", pair: "base" }, counts: { pair: 1, yolo: 1 } }), undefined);
+});
+
 test("refuses what it cannot use, and says why", async (t) => {
   const { client, call, asked } = await start(t);
   for (const [args, error] of [[{}, /username/], [{ username: "a b" }, /not a GitHub username/], [{ username: "octocat", other: 1 }, /other/], [{ username: "octocat", counts: { "pull-shark": 5 } }, /pull-shark/], [{ username: "octocat", counts: { yolo: 2 } }, /yolo/], [{ username: "octocat", counts: { pair: -1 } }, /pair/], [{ username: "octocat", profile_tiers: { yolo: "gold" } }, /yolo/], [{ username: "octocat", profile_tiers: { pair: "x4" } }, /pair/]]) assert.match((await call(args)).error, error);

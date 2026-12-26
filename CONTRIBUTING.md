@@ -33,6 +33,10 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 
 GitHub does not publish its thresholds. Say in the pull request how you know the number, for example a public profile that shows it.
 
+## When GitHub fixes the late badges
+
+Look for `late` in `i18n.js`: each language has the explanation in `lateWhy`, and `DELAYS` is the link. The page and the MCP server both use them. Write only what GitHub has said, with its date.
+
 ## Adding a language
 
 1. Copy the `en` texts in `i18n.js` and translate them.
