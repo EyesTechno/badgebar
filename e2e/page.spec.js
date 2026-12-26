@@ -87,6 +87,20 @@ async function downloadFrom(page, button) {
   return download;
 }
 
+// The texts of the downloaded image, taken when the page draws them.
+async function imageTexts(page) {
+  await page.evaluate(() => {
+    globalThis.drawn = [];
+    const { fillText } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+      globalThis.drawn.push(text);
+      return fillText.call(this, text, ...rest);
+    };
+  });
+  await downloadFrom(page, "Download image");
+  return page.evaluate(() => globalThis.drawn);
+}
+
 async function savedFile(page) {
   const file = await downloadFrom(page, "Save to a file");
   return readFile(await file.path(), "utf8");
@@ -482,6 +496,20 @@ test("downloads an image of the progress", async ({ page }) => {
   expect(file.suggestedFilename()).toBe("badgebar-octocat.png");
   expect(png.subarray(1, 4).toString()).toBe("PNG");
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
+test("marks on the image only what was filled in by hand", async ({ page }) => {
+  const legend = "* Filled in by hand, not checked with GitHub";
+  await page.goto("/?user=octocat");
+  await expect(status(page)).toHaveText("Progress for octocat");
+  const untouched = await imageTexts(page);
+  expect(untouched).toContain("Galaxy Brain");
+  expect(untouched).not.toContain(legend);
+
+  await page.getByLabel("Galaxy Brain count").fill("5");
+  await tierOf(page, "Starstruck").selectOption("Base");
+  const filled = await imageTexts(page);
+  expect(filled).toEqual(expect.arrayContaining(["Galaxy Brain *", "Starstruck *", "Pull Shark", "YOLO", legend]));
 });
 
 test("shows the count it saved when a typed one is not valid", async ({ page }) => {
