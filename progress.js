@@ -7,7 +7,7 @@ export const ACHIEVEMENTS = [
   { id: "pair", name: "Pair Extraordinaire", how: "Co-author commits in merged pull requests", tiers: [1, 10, 24, 48] },
   { id: "galaxy-brain", name: "Galaxy Brain", how: "Get answers accepted in Discussions", tiers: [2, 8, 16, 32] },
   { id: "quickdraw", name: "Quickdraw", how: "Close an issue or pull request within 5 minutes", tiers: [1] },
-  { id: "yolo", name: "YOLO", how: "Merge a pull request while a requested review is pending", tiers: [1] },
+  { id: "yolo", name: "YOLO", how: "Merge a pull request without a review", tiers: [1] },
   { id: "sponsor", name: "Public Sponsor", how: "Sponsor someone through GitHub Sponsors", tiers: [1] },
   { id: "finishing-touch", name: "Finishing Touch", how: "Merge pull requests that polish a user interface", tiers: [1, 4, 16, 32] },
 ];
