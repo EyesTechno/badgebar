@@ -2,6 +2,10 @@
 // it gets a path, and what to keep of the answer.
 export const mergedBy = (user) => encodeURIComponent(`author:${user} is:pr is:merged`);
 
+// The path of a profile, and the username in it. GitHub answers 404 only to a profile.
+const PROFILE = "users/";
+export const userIn = (path) => path.replace(PROFILE, "");
+
 const PER_PAGE = 100;
 const MORE_PAGES = [2, 3];
 
@@ -19,7 +23,7 @@ export function reader({ api, t }) {
   }
 
   async function load(user) {
-    const profile = await api("users/" + user);
+    const profile = await api(PROFILE + user);
     if (profile.type === "Organization") throw new Error(t.organization(profile.login));
     const [pullRequests, stars] = await Promise.all([
       api(`search/issues?per_page=1&q=${mergedBy(user)}`),

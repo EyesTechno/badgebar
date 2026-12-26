@@ -1,4 +1,5 @@
 // The calls of the MCP server to GitHub's public API.
+import { userIn } from "./account.js";
 import { TEXTS } from "./i18n.js";
 
 const t = TEXTS.en;
@@ -82,8 +83,8 @@ export function github(token = "") {
     }
   }
 
-  function check({ status, ok, headers }, text, part) {
-    if (status === 404) throw new Error(t.missing);
+  function check({ status, ok, headers }, text, { path, part }) {
+    if (status === 404) throw new Error(t.missing(userIn(path)));
     if (status === 401) {
       throw new Error(`GitHub did not accept the token in ${TOKEN}. Change it, or take it out to ask without one.`);
     }
@@ -101,7 +102,7 @@ export function github(token = "") {
       const part = path.startsWith("search/") ? "search" : "core";
       if (Date.now() < limitedUntil[part]) throw limitError(part);
       const { response, text } = await ask(path, signal);
-      check(response, text, part);
+      check(response, text, { path, part });
       const data = slim(JSON.parse(text));
       cache.set(path, data);
       return data;
