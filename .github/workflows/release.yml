@@ -36,7 +36,7 @@ jobs:
         id: pack
         run: |
           mkdir bundle
-          cp cli.js mcp.js account.js i18n.js progress.js manifest.json package.json package-lock.json README.md LICENSE bundle/
+          cp cli.js mcp.js mcp-github.js account.js i18n.js progress.js manifest.json package.json package-lock.json README.md LICENSE bundle/
           npm ci --prefix bundle --omit=dev --ignore-scripts --no-bin-links
           rm bundle/package-lock.json bundle/node_modules/.package-lock.json
           (cd bundle && zip -9qrXD ../badgebar.mcpb .)

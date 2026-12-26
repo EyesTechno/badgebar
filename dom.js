@@ -1,13 +1,23 @@
 export const $ = (id) => document.getElementById(id);
-export const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+export function el(tag, props = {}, ...children) {
+  const element = Object.assign(document.createElement(tag), props);
+  element.append(...children);
+  return element;
+}
+
+const CONFETTI = 60;
 
 export function confetti() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const box = el("div", { className: "confetti", ariaHidden: "true" });
-  for (let i = 0; i < 60; i++) {
-    const bit = el("i");
-    bit.style.cssText = `left: ${Math.random() * 100}%; background: hsl(${Math.random() * 360} 85% 60%); animation-delay: ${Math.random() * 0.6}s`;
-    box.append(bit);
+  for (let i = 0; i < CONFETTI; i++) {
+    const piece = el("i");
+    const left = `left: ${Math.random() * 100}%`;
+    const color = `background: hsl(${Math.random() * 360} 85% 60%)`;
+    const delay = `animation-delay: ${Math.random() * 0.6}s`;
+    piece.style.cssText = [left, color, delay].join("; ");
+    box.append(piece);
   }
   document.body.append(box);
   setTimeout(() => box.remove(), 3200);

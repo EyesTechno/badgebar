@@ -1,49 +1,106 @@
-import { lang, t } from "./i18n.js";
 import { el } from "./dom.js";
+import { showDate, showDay, showNumber } from "./format.js";
 import { toDate } from "./history.js";
+import { t } from "./i18n.js";
 
-export const showDay = (day) => toDate(day).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// Both charts are drawn on 320 x 116, with the numbers on the left and the first and last day below.
+const VIEW = "0 0 320 116";
+const RIGHT = 312;
+const TOP = 12;
+const BOTTOM = 92;
+const DAYS_Y = 111;
+const MANY_POINTS = 40;
 
-const svg = (tag, attributes, ...kids) => {
-  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [name, value] of Object.entries(attributes)) e.setAttribute(name, value);
-  e.append(...kids);
-  return e;
-};
+function svg(tag, attributes, ...children) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...children);
+  return element;
+}
+
+const chart = (label, ...children) =>
+  svg("svg", { class: "chart", viewBox: VIEW, role: "img", "aria-label": label }, ...children);
+
+// Where the drawing starts, after the widest number.
+const leftFor = (...numbers) => 12 + 7 * Math.max(...numbers.map((number) => showNumber(number).length));
+
+const gridLine = (left, y, number) => [
+  svg("line", { class: "grid", x1: left, x2: RIGHT, y1: y, y2: y }),
+  svg("text", { x: left - 8, y: y + 4, "text-anchor": "end" }, showNumber(number)),
+];
+
+const firstDay = (left, text) => svg("text", { x: left, y: DAYS_Y }, text);
+const lastDay = (text) => svg("text", { x: RIGHT, y: DAYS_Y, "text-anchor": "end" }, text);
 
 // A line with a dot for each saved day. The sentence under it says the same in words.
 export function lineChart(points) {
-  const first = points[0], last = points.at(-1), number = (n) => n.toLocaleString(lang);
+  const first = points[0];
+  const last = points.at(-1);
   if (points.length < 2) return [el("p", { textContent: t.since(showDay(first.day)) })];
-  const from = +toDate(first.day), to = +toDate(last.day), all = points.map((p) => p.n), low = Math.min(...all), high = Math.max(...all);
-  const left = 12 + 7 * Math.max(number(low).length, number(high).length), right = 312, top = 12, bottom = 92;
-  const x = (p) => left + ((+toDate(p.day) - from) / (to - from)) * (right - left);
-  const y = (n) => (high === low ? (top + bottom) / 2 : bottom - ((n - low) / (high - low)) * (bottom - top));
-  const words = t.trend(number(first.n), showDay(first.day), number(last.n), showDay(last.day));
-  const grid = [...new Set([low, high])].flatMap((n) => [svg("line", { class: "grid", x1: left, x2: right, y1: y(n), y2: y(n) }), svg("text", { x: left - 8, y: y(n) + 4, "text-anchor": "end" }, number(n))]);
-  const chart = svg("svg", { class: "chart", viewBox: "0 0 320 116", role: "img", "aria-label": words },
-    ...grid,
-    svg("polyline", { points: points.map((p) => `${x(p).toFixed(1)},${y(p.n).toFixed(1)}`).join(" ") }),
-    ...points.map((p) => svg("circle", { cx: x(p).toFixed(1), cy: y(p.n).toFixed(1), r: points.length > 40 ? 2 : 4 }, svg("title", {}, `${showDay(p.day)}: ${number(p.n)}`))),
-    svg("text", { x: left, y: 111 }, showDay(first.day)), svg("text", { x: right, y: 111, "text-anchor": "end" }, showDay(last.day)));
-  return [chart, el("p", { textContent: words })];
+
+  const start = toDate(first.day).getTime();
+  const end = toDate(last.day).getTime();
+  const low = Math.min(...points.map(({ n }) => n));
+  const high = Math.max(...points.map(({ n }) => n));
+  const left = leftFor(low, high);
+  const x = (day) => left + ((toDate(day).getTime() - start) / (end - start)) * (RIGHT - left);
+  const y = (n) => (high === low ? (TOP + BOTTOM) / 2 : BOTTOM - ((n - low) / (high - low)) * (BOTTOM - TOP));
+
+  const dots = points.map(({ day, n }) => ({
+    x: x(day).toFixed(1),
+    y: y(n).toFixed(1),
+    title: `${showDay(day)}: ${showNumber(n)}`,
+  }));
+  const radius = points.length > MANY_POINTS ? 2 : 4;
+  const words = t.trend(showNumber(first.n), showDay(first.day), showNumber(last.n), showDay(last.day));
+  const drawing = chart(
+    words,
+    ...[...new Set([low, high])].flatMap((n) => gridLine(left, y(n), n)),
+    svg("polyline", { points: dots.map((dot) => `${dot.x},${dot.y}`).join(" ") }),
+    ...dots.map((dot) => svg("circle", { cx: dot.x, cy: dot.y, r: radius }, svg("title", {}, dot.title))),
+    firstDay(left, showDay(first.day)),
+    lastDay(showDay(last.day)),
+  );
+  return [drawing, el("p", { textContent: words })];
 }
 
-const LABEL = { month: { month: "short", year: "numeric" }, year: { year: "numeric" } };
+// How to write the start of a bar. For days and weeks, the whole date.
+const DATE_PARTS = { month: { month: "short", year: "numeric" }, year: { year: "numeric" } };
 
 // A bar for each day, week, month or year. Its label lists them all, for people who cannot see it.
 export function barChart({ unit, bars }) {
-  const number = (n) => n.toLocaleString(lang), high = Math.max(...bars.map((bar) => bar.n));
-  const name = (bar) => new Date(bar.start).toLocaleDateString(lang, { ...(LABEL[unit] || { day: "numeric", month: "short", year: "numeric" }), timeZone: "UTC" });
-  const left = 12 + 7 * number(high).length, right = 312, top = 12, bottom = 92, slot = (right - left) / bars.length, wide = Math.min(24, slot - 2);
-  const rects = bars.map((bar, i) => {
-    const tall = (bar.n / high) * (bottom - top);
-    return svg("g", {}, svg("title", {}, `${name(bar)}: ${number(bar.n)}`),
-      svg("rect", { class: "hit", x: left + i * slot, y: top, width: slot, height: bottom - top }),
-      svg("rect", { x: (left + i * slot + (slot - wide) / 2).toFixed(1), y: (bottom - tall).toFixed(1), width: wide.toFixed(1), height: tall.toFixed(1), rx: Math.min(3, tall / 2) }));
-  });
-  return svg("svg", { class: "chart", viewBox: "0 0 320 116", role: "img", "aria-label": bars.map((bar) => `${name(bar)}: ${number(bar.n)}`).join(", ") },
-    ...[[high, top], [0, bottom]].flatMap(([n, y]) => [svg("line", { class: "grid", x1: left, x2: right, y1: y, y2: y }), svg("text", { x: left - 8, y: y + 4, "text-anchor": "end" }, number(n))]),
-    ...rects,
-    svg("text", { x: left, y: 111 }, name(bars[0])), ...(bars.length > 1 ? [svg("text", { x: right, y: 111, "text-anchor": "end" }, name(bars.at(-1)))] : []));
+  const high = Math.max(...bars.map(({ n }) => n));
+  const left = leftFor(high);
+  const slot = (RIGHT - left) / bars.length;
+  const width = Math.min(24, slot - 2);
+  const dateOf = ({ start }) => showDate(new Date(start), DATE_PARTS[unit]);
+  const titleOf = (bar) => `${dateOf(bar)}: ${showNumber(bar.n)}`;
+
+  const drawBar = (bar, i) => {
+    const height = (bar.n / high) * (BOTTOM - TOP);
+    const slotX = left + i * slot;
+    return svg(
+      "g",
+      {},
+      svg("title", {}, titleOf(bar)),
+      // The whole slot shows the title, also when the bar is too small to point at.
+      svg("rect", { class: "hit", x: slotX, y: TOP, width: slot, height: BOTTOM - TOP }),
+      svg("rect", {
+        x: (slotX + (slot - width) / 2).toFixed(1),
+        y: (BOTTOM - height).toFixed(1),
+        width: width.toFixed(1),
+        height: height.toFixed(1),
+        rx: Math.min(3, height / 2),
+      }),
+    );
+  };
+
+  return chart(
+    bars.map(titleOf).join(", "),
+    ...gridLine(left, TOP, high),
+    ...gridLine(left, BOTTOM, 0),
+    ...bars.map(drawBar),
+    firstDay(left, dateOf(bars[0])),
+    ...(bars.length > 1 ? [lastDay(dateOf(bars.at(-1)))] : []),
+  );
 }

@@ -1,30 +1,56 @@
-import { cleanCounts, cleanGoals } from "./counts.js";
-import { cleanHistory, dayOf } from "./history.js";
+import { cleanCounts, cleanTiers } from "./counts.js";
+import { cleanHistory, today } from "./history.js";
 
-// What the browser keeps: the typed counts, the history, the goals and the tiers seen on the profile, one entry of each per username.
-const COUNTS = "badgebar:", HISTORY = "badgebar-history:", GOALS = "badgebar-goals:", SEEN = "badgebar-tiers:";
-const get = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
-const set = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); return true; } catch { return false; /* private mode or full */ } };
-const all = (prefix, read) => {
-  try { return Object.fromEntries(Object.keys(localStorage).filter((key) => key.startsWith(prefix)).map((key) => [key.slice(prefix.length), read(key.slice(prefix.length))])); } catch { return {}; }
+// What the browser keeps. It can be blocked or full, so nothing here throws.
+const LAST_USER = "badgebar-last";
+const LANGUAGE = "badgebar-lang";
+
+const attempt = (action, fallback) => {
+  try {
+    return action();
+  } catch {
+    return fallback;
+  }
 };
 
-export const read = (user) => cleanCounts(get(COUNTS + user.toLowerCase()));
-export const save = (user, data) => set(COUNTS + user.toLowerCase(), data);
-export const readAll = () => all(COUNTS, read);
+const getText = (key) => attempt(() => localStorage.getItem(key), null);
+const setText = (key, text) =>
+  attempt(() => {
+    localStorage.setItem(key, text);
+    return true;
+  }, false);
 
-export const readHistory = (user) => cleanHistory(get(HISTORY + user.toLowerCase()), dayOf(new Date()));
-export const saveHistory = (user, data) => set(HISTORY + user.toLowerCase(), data);
-export const readAllHistory = () => all(HISTORY, readHistory);
+// One entry per username. What is read goes through "clean", because anything can be there.
+function entries(prefix, clean) {
+  const keyOf = (user) => prefix + user.toLowerCase();
+  const read = (user) => clean(attempt(() => JSON.parse(localStorage.getItem(keyOf(user))), null));
+  return {
+    keyOf,
+    read,
+    save: (user, data) => setText(keyOf(user), JSON.stringify(data)),
+    readAll() {
+      const keys = attempt(() => Object.keys(localStorage), []).filter((key) => key.startsWith(prefix));
+      const users = keys.map((key) => key.slice(prefix.length));
+      return Object.fromEntries(users.map((user) => [user, read(user)]));
+    },
+  };
+}
 
-export const readGoals = (user) => cleanGoals(get(GOALS + user.toLowerCase()));
-export const saveGoals = (user, data) => set(GOALS + user.toLowerCase(), data);
-export const readAllGoals = () => all(GOALS, readGoals);
+export const savedCounts = entries("badgebar:", cleanCounts);
+export const savedHistory = entries("badgebar-history:", (data) => cleanHistory(data, today()));
+export const savedGoals = entries("badgebar-goals:", cleanTiers);
+export const savedTiers = entries("badgebar-tiers:", cleanTiers);
 
-export const readTiers = (user) => cleanGoals(get(SEEN + user.toLowerCase()));
-export const saveTiers = (user, data) => set(SEEN + user.toLowerCase(), data);
-export const readAllTiers = () => all(SEEN, readTiers);
+const keysOf = (user) => [savedCounts, savedHistory, savedGoals, savedTiers].map(({ keyOf }) => keyOf(user));
 
-const keys = (user) => [COUNTS, HISTORY, GOALS, SEEN].map((prefix) => prefix + user.toLowerCase());
-export const forget = (user) => { try { for (const key of keys(user)) localStorage.removeItem(key); } catch { /* blocked storage */ } };
-export const isAbout = (key, user) => key === null || keys(user).includes(key);
+export const forget = (user) =>
+  attempt(() => {
+    for (const key of keysOf(user)) localStorage.removeItem(key);
+  });
+
+// Whether a "storage" event is about this user. Without a key, everything was cleared.
+export const isAbout = (key, user) => key === null || keysOf(user).includes(key);
+
+export const readLastUser = () => getText(LAST_USER) || "";
+export const saveLastUser = (login) => setText(LAST_USER, login);
+export const saveLanguage = (code) => setText(LANGUAGE, code);
