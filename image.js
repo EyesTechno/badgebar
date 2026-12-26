@@ -1,4 +1,5 @@
-import { showNumber, tierInText, tierName } from "./format.js";
+import { showDay, showNumber, tierInText, tierName } from "./format.js";
+import { today } from "./history.js";
 import { t } from "./i18n.js";
 import { ACHIEVEMENTS, hasTiers, known, progress, summary } from "./progress.js";
 
@@ -97,6 +98,7 @@ export function drawCard(view, { dark }) {
   if (ACHIEVEMENTS.some((achievement) => isByHand(achievement, known(achievement, view)))) {
     write("* " + t.typed, LEFT, 602, 20, { ...soft, max: 600 });
   }
-  write("eyestechno.github.io/badgebar", RIGHT, 602, 20, { ...soft, align: "right", max: 440 });
+  // An image stays where it is put, and its numbers get old.
+  write(`${showDay(today())} · eyestechno.github.io/badgebar`, RIGHT, 602, 20, { ...soft, align: "right", max: 440 });
   return canvas;
 }
