@@ -156,6 +156,14 @@ test("loads the file of someone with a long history of many users", async ({ pag
   await expect(page.locator("#move-status")).toContainText("Counts loaded for user0");
 });
 
+test("loads the file of a user named like a part of JavaScript", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Move my counts to another device").click();
+  await loadFile(page, JSON.stringify({ badgebar: 1, counts: { constructor: { pair: 3 } } }));
+  await expect(page.locator("#move-status")).toHaveText("Counts loaded for constructor.");
+  expect(await page.evaluate(() => localStorage.getItem("badgebar:constructor"))).toBe('{"pair":3}');
+});
+
 test("asks before a file replaces counts", async ({ page }) => {
   await page.goto("/?user=octocat");
   await page.getByLabel("Galaxy Brain count").fill("8");

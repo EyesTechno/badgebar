@@ -212,10 +212,11 @@ $("file").onchange = async () => {
   $("move-status").textContent = "";
   if (changed.length && !confirm(t.loadAsk(changed.join(", ")))) return;
   // Days and goals that are already here stay as they are.
+  // Object.hasOwn, because "constructor" is a real username and every object has one.
   const kept = names.map((user) => [
-    !found.users[user] || save(user, { ...saved[user], ...found.users[user] }),
-    !found.history[user] || saveHistory(user, mergeHistory(readHistory(user), found.history[user])),
-    !found.goals[user] || saveGoals(user, { ...found.goals[user], ...readGoals(user) }),
+    !Object.hasOwn(found.users, user) || save(user, { ...saved[user], ...found.users[user] }),
+    !Object.hasOwn(found.history, user) || saveHistory(user, mergeHistory(readHistory(user), found.history[user])),
+    !Object.hasOwn(found.goals, user) || saveGoals(user, { ...found.goals[user], ...readGoals(user) }),
   ].every(Boolean)).every(Boolean);
   if (view) { view.own = { ...view.own, ...found.users[view.user.toLowerCase()] }; view.goals = { ...found.goals[view.user.toLowerCase()], ...view.goals }; view.kept ||= names.includes(view.user.toLowerCase()); record(); if (!$("options").hidden) render(); }
   $("move-status").textContent = kept ? t.loaded(names.join(", ")) + (found.skipped ? " " + t.skipped : "") : t.notSaved;
