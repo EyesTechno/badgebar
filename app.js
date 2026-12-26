@@ -15,7 +15,8 @@ $("near-text").textContent = t.near; $("hide-text").textContent = t.hide; $("int
 
 function total(counts, own) {
   const done = ACHIEVEMENTS.filter((a) => (a.auto ? counts[a.id] : own[a.id] || 0) >= a.tiers[0]).length;
-  $("total").textContent = t.total(done, ACHIEVEMENTS.length);
+  const blank = ACHIEVEMENTS.filter((a) => !a.auto && own[a.id] === undefined).length;
+  $("total").textContent = t.total(done, ACHIEVEMENTS.length) + (blank ? ", " + t.missingCounts(blank) : "");
 }
 
 const isGold = (a, n) => a.tiers.length > 1 && n >= a.tiers.at(-1);
@@ -32,6 +33,8 @@ function goalFor(a, redraw) {
     const level = view.goals[a.id], p = level === undefined ? null : progress([a.tiers[level]], n);
     line.hidden = !p;
     if (!p) return;
+    bar.hidden = n === undefined;
+    if (n === undefined) { text.textContent = `${t.goal}: ${t.tiers[TIERS[level]].toLowerCase()}`; return; }
     text.textContent = `${t.goal}: ` + (p.next === null ? t.goalDone(t.tiers[TIERS[level]].toLowerCase()) : t.left(p.percent, p.left, t.tiers[TIERS[level]].toLowerCase(), a.auto));
     fill.style.width = p.percent + "%"; bar.setAttribute("aria-valuenow", p.percent);
   };
@@ -74,7 +77,10 @@ function row(user, a, counts, own, rival) {
     const chosen = view.goals[a.id], level = n < a.tiers[chosen] ? chosen : a.tiers.findIndex((tier) => n < tier), day = days.length && level >= 0 ? estimate(days, a.tiers[level]) : null;
     guess.hidden = !day; guess.textContent = day ? t.estimate(t.tiers[TIERS[level]].toLowerCase(), showDay(day)) : "";
     const p = progress(a.tiers, n), tier = a.tiers.length > 1;
+    bar.hidden = n === undefined;
     bar.classList.toggle("gold", isGold(a, n)); medal.hidden = !isGold(a, n);
+    // A count nobody typed is not a zero.
+    if (n === undefined) { text.textContent = tier ? t.unknown : t.unticked; return; }
     fill.style.width = p.percent + "%"; bar.setAttribute("aria-valuenow", p.percent);
     const has = p.level ? (tier ? t.has(t.tiers[TIERS[p.level - 1]]) : t.unlocked) : "";
     text.textContent = p.next === null ? (tier ? t.all : has) : has + t.left(p.percent, p.left, tier ? t.tiers[TIERS[p.level]].toLowerCase() : "", a.auto);
@@ -83,12 +89,12 @@ function row(user, a, counts, own, rival) {
   if (a.auto) value = el("a", { className: "count", href: a.id === "pull-shark" ? `https://github.com/search?type=pullrequests&q=${encodeURIComponent(`author:${user} is:pr is:merged`)}` : `https://github.com/${user}?tab=repositories&sort=stargazers`, ariaLabel: `${a.name}: ${counts[a.id].toLocaleString(lang)}, GitHub`, textContent: counts[a.id].toLocaleString(lang) });
   else {
     const once = a.tiers.length === 1;
-    value = el("input", once ? { type: "checkbox", checked: own[a.id] > 0 } : { type: "number", min: 0, step: 1, inputMode: "numeric", placeholder: "0", value: own[a.id] || "" });
+    value = el("input", once ? { type: "checkbox", checked: own[a.id] > 0 } : { type: "number", min: 0, step: 1, inputMode: "numeric", value: own[a.id] ?? "" });
     value.setAttribute("aria-label", once ? a.name : t.count(a.name));
-    if (!once) value.onchange = () => { value.value = own[a.id] || ""; };
-    value.oninput = () => { const before = isGold(a, own[a.id] || 0); own[a.id] = once ? +value.checked : Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(+value.value || 0))); save(user, own); view.kept = true; record(); draw(own[a.id]); total(counts, own); showClear(); if (!before && isGold(a, own[a.id])) confetti(); };
+    if (!once) value.onchange = () => { value.value = own[a.id] ?? ""; };
+    value.oninput = () => { const before = isGold(a, own[a.id] || 0); if (!once && value.value === "") delete own[a.id]; else own[a.id] = once ? +value.checked : Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(+value.value || 0))); save(user, own); view.kept = true; record(); draw(own[a.id]); total(counts, own); showClear(); if (!before && isGold(a, own[a.id])) confetti(); };
   }
-  draw(a.auto ? counts[a.id] : own[a.id] || 0);
+  draw(a.auto ? counts[a.id] : own[a.id]);
   const versus = el("p", { className: "versus" });
   if (rival && a.auto) {
     const other = rival.counts[a.id], gap = counts[a.id] - other;
@@ -175,7 +181,7 @@ $("form").onsubmit = (e) => { e.preventDefault(); check($("user").value, $("riva
 $("image").textContent = t.image;
 $("image").onclick = () => {
   const { login, counts, own } = view;
-  const card = drawCard({ login, summary: $("total").textContent, amount: (a) => (a.auto ? counts[a.id] : own[a.id] || 0), dark: matchMedia("(prefers-color-scheme: dark)").matches });
+  const card = drawCard({ login, amount: (a) => (a.auto ? counts[a.id] : own[a.id]), dark: matchMedia("(prefers-color-scheme: dark)").matches });
   card.toBlob((blob) => { if (blob) download(blob, `badgebar-${login}.png`); });
 };
 $("copy").onclick = async () => {

@@ -19,7 +19,7 @@ To share it, copy the link or download an image. The link only shows what GitHub
 | Achievement | Source |
 | --- | --- |
 | Pull Shark, Starstruck | GitHub's public API |
-| Pair Extraordinaire, Galaxy Brain, Quickdraw, YOLO, Public Sponsor, Finishing Touch | You type your count |
+| Pair Extraordinaire, Galaxy Brain, Quickdraw, YOLO, Public Sponsor, Finishing Touch | You type your count. Until you do, the page says it is not filled in |
 
 - It only counts public activity, so the real badge can be higher. GitHub also counts private pull requests, repositories you created in an organization and stars you have lost since. In a check of 65 public profiles in December 2026, the public count gave a lower tier than the real badge for 12 in Pull Shark and 16 in Starstruck, and never a higher one. The page says "at most" for that reason and links to the profile.
 - Each day you check your progress, the page saves that day's numbers and draws them as a chart. The history starts on your first visit: nothing before that is made up. After a week and three visits it also estimates when you would reach the next tier, or your goal, at that pace.
