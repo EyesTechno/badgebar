@@ -39,6 +39,9 @@ function tools(context, color) {
   return { write, bar };
 }
 
+// Whether the person gave the count or the tier. What nobody filled in is not by hand.
+const isByHand = ({ auto }, { count, isFloor }) => isFloor || (!auto && count !== undefined);
+
 // What goes under a bar.
 function rest(achievement, { count, isFloor, isAtMost }) {
   const { level, next, left, percent } = progress(achievement.tiers, count);
@@ -48,10 +51,9 @@ function rest(achievement, { count, isFloor, isAtMost }) {
 }
 
 function drawAchievement(achievement, now, { x, y }, color, { write, bar }) {
-  const { count, isFloor } = now;
+  const { count } = now;
   const { level, next, percent } = progress(achievement.tiers, count);
-  const isPublic = achievement.auto && !isFloor;
-  write(achievement.name + (isPublic ? "" : " *"), x, y, 26, { weight: 700, max: 350 });
+  write(achievement.name + (isByHand(achievement, now) ? " *" : ""), x, y, 26, { weight: 700, max: 350 });
   if (level) {
     const tier = hasTiers(achievement) ? tierName(level - 1) : t.unlocked;
     write(tier, x + BAR_WIDTH, y, 24, { weight: 700, align: "right", max: 150 });
@@ -92,7 +94,9 @@ export function drawCard(view, { dark }) {
     const names = lowered.map(({ name }) => name).join(", ");
     write(`${names}: ${t.lower}`, LEFT, 574, 20, { ...soft, max: 1080 });
   }
-  write("* " + t.typed, LEFT, 602, 20, { ...soft, max: 600 });
+  if (ACHIEVEMENTS.some((achievement) => isByHand(achievement, known(achievement, view)))) {
+    write("* " + t.typed, LEFT, 602, 20, { ...soft, max: 600 });
+  }
   write("eyestechno.github.io/badgebar", RIGHT, 602, 20, { ...soft, align: "right", max: 440 });
   return canvas;
 }
