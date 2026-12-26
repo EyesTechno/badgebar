@@ -32,7 +32,7 @@ function goalFor(a, redraw) {
     const level = view.goals[a.id], p = level === undefined ? null : progress([a.tiers[level]], n);
     line.hidden = !p;
     if (!p) return;
-    text.textContent = `${t.goal}: ` + (p.next === null ? t.goalDone(t.tiers[TIERS[level]].toLowerCase()) : t.left(p.percent, p.left, t.tiers[TIERS[level]].toLowerCase()));
+    text.textContent = `${t.goal}: ` + (p.next === null ? t.goalDone(t.tiers[TIERS[level]].toLowerCase()) : t.left(p.percent, p.left, t.tiers[TIERS[level]].toLowerCase(), a.auto));
     fill.style.width = p.percent + "%"; bar.setAttribute("aria-valuenow", p.percent);
   };
   pick.onchange = () => {
@@ -77,7 +77,7 @@ function row(user, a, counts, own, rival) {
     bar.classList.toggle("gold", isGold(a, n)); medal.hidden = !isGold(a, n);
     fill.style.width = p.percent + "%"; bar.setAttribute("aria-valuenow", p.percent);
     const has = p.level ? (tier ? t.has(t.tiers[TIERS[p.level - 1]]) : t.unlocked) : "";
-    text.textContent = p.next === null ? (tier ? t.all : has) : has + t.left(p.percent, p.left, tier ? t.tiers[TIERS[p.level]].toLowerCase() : "");
+    text.textContent = p.next === null ? (tier ? t.all : has) : has + t.left(p.percent, p.left, tier ? t.tiers[TIERS[p.level]].toLowerCase() : "", a.auto);
   };
   let value;
   if (a.auto) value = el("a", { className: "count", href: a.id === "pull-shark" ? `https://github.com/search?type=pullrequests&q=${encodeURIComponent(`author:${user} is:pr is:merged`)}` : `https://github.com/${user}?tab=repositories&sort=stargazers`, ariaLabel: `${a.name}: ${counts[a.id].toLocaleString(lang)}, GitHub`, textContent: counts[a.id].toLocaleString(lang) });
@@ -127,12 +127,14 @@ function render() {
   if ($("near").checked) list.sort((a, b) => rank(b) - rank(a));
   $("list").replaceChildren(...list.map((a) => row(user, a, counts, own, rival)));
   total(counts, own);
+  $("real-link").href = "https://github.com/" + user; $("real-link").textContent = t.profile(view.login); $("real").hidden = false;
   showClear();
 }
+$("real-text").textContent = t.real;
 $("near").onchange = $("hide").onchange = render;
 
 function reset() {
-  $("list").replaceChildren(); $("start").hidden = $("clear").hidden = $("copy").hidden = $("image").hidden = $("options").hidden = true;
+  $("list").replaceChildren(); $("start").hidden = $("clear").hidden = $("copy").hidden = $("image").hidden = $("options").hidden = $("real").hidden = true;
   $("total").textContent = $("status").textContent = ""; document.title = "BadgeBar";
 }
 
