@@ -24,6 +24,7 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 | `account.js` | What is asked to GitHub about someone, for the page and the MCP server |
 | `github.js` | The calls of the page to GitHub's API |
 | `mcp.js`, `cli.js` | The MCP server and the command that starts it |
+| `manifest.json`, `server.json` | How MCP clients start the server from a bundle, and its entry in the MCP Registry |
 | `storage.js` | What the browser keeps |
 | `dom.js` | Small helpers to build the page |
 | `e2e/` | Browser tests, with GitHub's API faked |
@@ -39,6 +40,14 @@ GitHub does not publish its thresholds. Say in the pull request how you know the
 3. Run `npm test`. It fails if a text or a tip is missing.
 
 The language selector picks it up by itself.
+
+## Release a version
+
+1. Put the version in `package.json`, `package-lock.json`, `manifest.json` and `server.json`, also in its address. `npm test` fails if one is different.
+2. Write what is new in `.github/release-notes/v<version>.md`. Without that file, the release lists the pull requests.
+3. When it is merged and the tests pass, push the tag `v<version>` on that commit. The `Release` workflow tries the bundle on each system, creates the release and publishes it to the [MCP Registry](https://registry.modelcontextprotocol.io).
+
+A published version cannot be changed or published again. To fix something, release another one.
 
 ## Before you open a pull request
 
