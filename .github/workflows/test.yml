@@ -19,6 +19,8 @@ jobs:
       - run: npm test
   page:
     runs-on: ubuntu-latest
+    # Installing a browser sometimes hangs, and without this the job would wait for up to 6 hours. It normally takes 1 to 3 minutes.
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
