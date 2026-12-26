@@ -6,8 +6,13 @@ test("reads usernames, mentions and profile URLs", () => {
   for (const s of ["octocat", " @octocat ", "https://github.com/octocat", "github.com/octocat/repo?tab=x"]) assert.equal(parseUser(s), "octocat");
 });
 
+test("reads old usernames that GitHub no longer lets people choose", () => {
+  // github.com/foo- and github.com/foo--bar exist.
+  for (const s of ["foo-", "foo--bar", "a--a"]) assert.equal(parseUser(s), s);
+});
+
 test("rejects invalid usernames", () => {
-  for (const s of ["", "-a", "a--b", "a b", "a".repeat(40), "<b>"]) assert.equal(parseUser(s), "");
+  for (const s of ["", "-a", "a_b", "a b", "a".repeat(40), "<b>"]) assert.equal(parseUser(s), "");
 });
 
 test("measures progress towards the next tier", () => {

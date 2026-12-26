@@ -13,9 +13,10 @@ export const ACHIEVEMENTS = [
 ];
 
 // Accepts "octocat", "@octocat" or a profile URL. Returns "" when it is not a valid username.
+// Old accounts can end in a hyphen or have two in a row, so both are accepted.
 export function parseUser(input) {
   const name = String(input).trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "").replace(/^@/, "").split(/[/?#]/)[0];
-  return /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(name) ? name : "";
+  return /^[a-z\d][a-z\d-]{0,38}$/i.test(name) ? name : "";
 }
 
 export function progress(tiers, count) {
