@@ -33,7 +33,10 @@ test("the files of a release agree", () => {
   assert.equal(bundle.identifier, `${REPOSITORY}/releases/download/v${version}/${name}.mcpb`);
 
   const variables = bundle.environmentVariables;
-  assert.deepEqual(variables.map(({ name }) => name), Object.keys(manifest.server.mcp_config.env));
+  assert.deepEqual(
+    variables.map(({ name }) => name),
+    Object.keys(manifest.server.mcp_config.env),
+  );
   assert.ok(variables.every(({ isRequired, isSecret }) => isRequired === false && isSecret === true));
 });
 
@@ -83,7 +86,10 @@ test("the server starts as the manifest says, with a token or without", async (t
     const { client, sentTokens } = await start(t, settings);
     const { tools } = await client.listTools();
     assert.equal(client.getServerVersion().version, manifest.version);
-    assert.deepEqual(tools.map(({ name }) => name), manifest.tools.map(({ name }) => name));
+    assert.deepEqual(
+      tools.map(({ name }) => name),
+      manifest.tools.map(({ name }) => name),
+    );
     const result = await client.callTool({ name: "achievement_progress", arguments: { username: "octocat" } });
     assert.equal(result.structuredContent.summary, "1 of 8 unlocked, 6 unknown");
     assert.deepEqual(sentTokens(), [hasToken, hasToken, hasToken]);

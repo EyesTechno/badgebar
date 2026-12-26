@@ -6,8 +6,7 @@ export const MAX_DAYS = 365;
 export const DAY = 24 * 60 * 60 * 1000;
 
 const twoDigits = (number) => String(number).padStart(2, "0");
-export const dayOf = (date) =>
-  [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(twoDigits).join("-");
+export const dayOf = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(twoDigits).join("-");
 export const today = () => dayOf(new Date());
 export const toDate = (day) => new Date(day + "T00:00:00Z");
 

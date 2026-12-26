@@ -113,7 +113,10 @@ test("says that the public counts can be lower than the real badges", async ({ p
   await expect(page.locator("#real")).toBeHidden();
   await page.goto("/?user=octocat");
   await expect(page.locator("#real")).toContainText("the real badge can be higher");
-  await expect(page.getByRole("link", { name: "See the badges on octocat's GitHub profile" })).toHaveAttribute("href", "https://github.com/octocat");
+  await expect(page.getByRole("link", { name: "See the badges on octocat's GitHub profile" })).toHaveAttribute(
+    "href",
+    "https://github.com/octocat",
+  );
   await expect(item(page, "Starstruck")).toContainText("at most 11 to go");
   await expect(item(page, "Galaxy Brain")).not.toContainText("at most");
   await page.goto("/?user=nobody");
@@ -194,7 +197,10 @@ test("explains why a badge can be late only when the count reaches its tier", as
   await expect(shark.getByText("cannot see the badge")).toBeVisible();
   const thread = shark.getByRole("link", { name: "GitHub's thread about the delays" });
   await expect(thread).toHaveAttribute("href", "https://github.com/orgs/community/discussions/203416");
-  await expect(shark.getByRole("link", { name: "Profile settings" })).toHaveAttribute("href", "https://github.com/settings/profile");
+  await expect(shark.getByRole("link", { name: "Profile settings" })).toHaveAttribute(
+    "href",
+    "https://github.com/settings/profile",
+  );
   expect((await thread.boundingBox()).height).toBeGreaterThanOrEqual(40);
 
   // Whoever sees that tier, or a higher one, has nothing to wait for.
@@ -311,7 +317,11 @@ test("moves the typed counts to another device", async ({ page }) => {
 test("moves the history to another device", async ({ page }) => {
   await page.goto("/?user=octocat");
   await openMove(page);
-  await loadFile(page, { badgebar: 1, counts: {}, history: { octocat: [{ day: "2026-01-05", counts: { "pull-shark": 4 } }] } });
+  await loadFile(page, {
+    badgebar: 1,
+    counts: {},
+    history: { octocat: [{ day: "2026-01-05", counts: { "pull-shark": 4 } }] },
+  });
   await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat.");
   await open(item(page, "Pull Shark"), "History");
   await expect(item(page, "Pull Shark").getByRole("img", { name: /^From 4 on Jan 5, 2026 to 20 on / })).toBeVisible();
@@ -367,7 +377,9 @@ test("survives broken files and broken saved counts", async ({ page }) => {
   await expect(page.locator("#move-status")).toHaveText("That file has no BadgeBar counts.");
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("2");
   await loadFile(page, { badgebar: 1, counts: { octocat: { yolo: 1, pair: -4, nope: 3 } } });
-  await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat. Some values were not valid and were left out.");
+  await expect(page.locator("#move-status")).toHaveText(
+    "Counts loaded for octocat. Some values were not valid and were left out.",
+  );
   await expect(page.getByRole("checkbox", { name: "YOLO" })).toBeChecked();
   await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("");
 });
