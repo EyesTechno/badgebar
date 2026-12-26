@@ -18,6 +18,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run format:check
       - run: npm test
   # The MCP server runs on the computer of whoever uses it.
   windows:

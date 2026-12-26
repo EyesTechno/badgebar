@@ -9,6 +9,11 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 3. Run `npm install` once, then `npm test`, with Node.js 22 or later.
 4. To test the page in a browser, run `npx playwright install` and `npm run test:page`.
 
+## Style
+
+Run `npm run format` before a commit: Prettier writes the code in one way, and CI checks it.
+To skip the commits that only change the format in `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+
 ## Where things are
 
 | File | What it holds |
@@ -25,8 +30,10 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 | `account.js` | What is asked to GitHub about someone, for the page and the MCP server |
 | `github.js` | The calls of the page to GitHub's API |
 | `mcp.js`, `cli.js` | The MCP server and the command that starts it |
+| `mcp-github.js` | The calls of the MCP server to GitHub's API |
 | `manifest.json`, `server.json` | How MCP clients start the server from a bundle, and its entry in the MCP Registry |
 | `storage.js` | What the browser keeps |
+| `move.js` | Saves it in a file and loads it in another device |
 | `dom.js` | Small helpers to build the page |
 | `e2e/` | Browser tests, with GitHub's API faked |
 
