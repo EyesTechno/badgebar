@@ -625,10 +625,28 @@ test("shows the progress of someone without repositories", async ({ page }) => {
 });
 
 test("explains invalid and missing users", async ({ page }) => {
-  await page.goto("/?user=not_valid");
-  await expect(status(page)).toHaveText("Type a valid GitHub username.");
+  const whatItIs = "It is what follows github.com/ in the address of the profile, without spaces or accents.";
+  await page.goto("/");
+  for (const name of ["Linus Torvalds", "José", "Мария", "山田太郎", "not_valid"]) {
+    await search(page, name);
+    await expect(status(page)).toHaveText(`${name} is not a GitHub username. ${whatItIs}`);
+  }
+  await search(page, "");
+  await expect(status(page)).toHaveText("Type a GitHub username.");
   await page.goto("/?user=nobody");
   await expect(status(page)).toContainText("GitHub has no user called nobody.");
+});
+
+test("says which of two names is not a username", async ({ page }) => {
+  await page.goto("/?user=octocat&vs=José");
+  await expect(status(page)).toContainText("José is not a GitHub username.");
+});
+
+test("fits a very long name that is not a username", async ({ page }) => {
+  await page.goto("/?user=" + "x".repeat(200));
+  await expect(status(page)).toContainText("is not a GitHub username.");
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(extra).toBeLessThanOrEqual(0);
 });
 
 test("says which of two users is missing, and that a name can change", async ({ page }) => {
