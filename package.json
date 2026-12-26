@@ -1,16 +1,27 @@
 {
   "name": "badgebar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "See how close you are to your next GitHub achievement",
   "license": "MIT",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "badgebar": "cli.js"
+  },
   "scripts": {
     "test": "node --test",
     "test:page": "playwright test"
   },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "^4.2.0"
+  },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@modelcontextprotocol/client": "2.6.0",
     "@playwright/test": "^1.66.1"
   }
 }
