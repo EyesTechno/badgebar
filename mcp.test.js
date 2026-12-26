@@ -93,6 +93,7 @@ test("says what is public, and that the rest is unknown", async (t) => {
 
   const notes = result.notes.join("\n");
   assert.match(notes, /the real badge can be higher/);
+  assert.match(notes, /Anyone can see the badges on the profile, unless the person hides them/);
   assert.match(notes, /observed by the community/);
   assert.match(notes, /does not allow inauthentic activity/);
 

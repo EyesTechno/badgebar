@@ -29,7 +29,7 @@ The image does not change by itself: download it again when your numbers change.
 | Achievement | Source |
 | --- | --- |
 | Pull Shark, Starstruck | GitHub's public API |
-| Pair Extraordinaire, Galaxy Brain, Quickdraw, YOLO, Public Sponsor, Finishing Touch | You type your count. Until you do, the page says it is not filled in |
+| Pair Extraordinaire, Galaxy Brain, Quickdraw, YOLO, Public Sponsor, Finishing Touch | You choose the tier that the profile shows, of any person, or type the count. Until you do, the page says it is not filled in |
 
 - It only counts public activity, so the real badge can be higher. GitHub also counts private pull requests, repositories you created in an organization and stars you have lost since. In a check of 65 public profiles in December 2026, the public count gave a lower tier than the real badge for 12 in Pull Shark and 16 in Starstruck, and never a higher one. The page says "at most" for that reason and links to the profile.
 - It cannot see the badges. When a count reaches a tier, the page explains why the badge may not be on the profile yet, with a link to [GitHub's thread about the delays](https://github.com/orgs/community/discussions/203416). Choose the tier you see on the profile and the explanation goes away.

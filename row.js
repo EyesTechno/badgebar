@@ -84,6 +84,13 @@ function progressText(achievement, { count, isAtMost }) {
   return unlocked + t.left(percent, left, tierInText(level), isAtMost);
 }
 
+// GitHub's page of the accepted answers of a user. The API does not count them without a login.
+// The ones in GitHub's own forum do not count for the badge.
+function answersLink(user) {
+  const query = encodeURIComponent(`answered-by:${user} -repo:community/community`);
+  return el("a", { href: `https://github.com/search?type=discussions&q=${query}`, textContent: t.answers });
+}
+
 function progressPart(achievement, view) {
   const { bar, show } = progressBar(achievement.name, "bar");
   const text = el("p");
@@ -267,6 +274,7 @@ export function achievementRow(achievement, view, onEdit) {
   const history = historyPart(achievement, view);
   const late = latePart(achievement, view);
   const tip = details(t.tip, el("p", { textContent: t.tips[achievement.id] }));
+  const answers = achievement.id === "galaxy-brain" ? [answersLink(view.user)] : [];
   const hasMerged = achievement.id === "pull-shark" && view.counts[achievement.id] > 0;
 
   function draw() {
@@ -281,6 +289,7 @@ export function achievementRow(achievement, view, onEdit) {
     {},
     header,
     ...bar.nodes,
+    ...answers,
     ...(goal ? [profileTier(achievement, view, edit), goal.line] : []),
     history.guess,
     versus(achievement, view),

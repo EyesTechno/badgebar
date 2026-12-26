@@ -49,6 +49,7 @@ function writeTexts() {
     "near-text": t.near,
     "hide-text": t.hide,
     "real-text": t.real,
+    others: t.others,
     "move-title": t.move,
     "move-how": t.moveHow,
   };
