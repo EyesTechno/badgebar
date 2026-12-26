@@ -25,6 +25,9 @@ export function progress(tiers, count) {
   return { level, next, left: next === null ? 0 : next - count, percent: next === null ? 100 : Math.floor((count / next) * 100) };
 }
 
+// Whether the count reaches a tier above the one seen on the profile (its index). A tick is not a count: it says that the badge is there.
+export const ahead = (tiers, count, tier = -1) => tiers.length > 1 && progress(tiers, count).level > tier + 1;
+
 // Where a bar starts: the count, or the start of the tier someone sees on the profile (its index) when that is higher.
 // "floor" is true in the second case: the exact count is somewhere above. The count is undefined when nobody knows it.
 export function standing(tiers, count, tier) {

@@ -4,8 +4,8 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { reader } from "./account.js";
-import { TEXTS } from "./i18n.js";
-import { ACHIEVEMENTS, TIERS, parseUser, progress, standing } from "./progress.js";
+import { DELAYS, TEXTS } from "./i18n.js";
+import { ACHIEVEMENTS, TIERS, ahead, parseUser, progress, standing } from "./progress.js";
 
 const VARIABLE = "BADGEBAR_TOKEN", KEPT = 600000, MOST = 2e6, t = TEXTS.en;
 const { version } = JSON.parse(readFileSync(new URL("package.json", import.meta.url)));
@@ -81,8 +81,10 @@ function describe({ login, counts }, own = {}, seen = {}) {
       count: n, tier: many && level ? NAMES[level - 1] : null, next_tier: many && next !== null ? NAMES[level] : null, next_at: next, left, left_is_at_most: next !== null && (!!a.auto || floor), percent,
     };
   });
+  const late = ACHIEVEMENTS.filter((a) => ahead(a.tiers, a.auto ? counts[a.id] : own[a.id], NAMES.indexOf(seen[a.id]))).map((a) => a.name);
+  const notes = late.length ? [...NOTES, `If the profile does not show the tier of ${late.join(", ")}: ${t.lateWhy} ${DELAYS}`] : NOTES;
   const blank = achievements.filter((one) => one.status === "unknown").length;
-  return { login, profile: `https://github.com/${login}`, summary: t.total(achievements.filter((one) => one.status === "unlocked").length, ACHIEVEMENTS.length) + (blank ? `, ${blank} unknown` : ""), achievements, notes: NOTES };
+  return { login, profile: `https://github.com/${login}`, summary: t.total(achievements.filter((one) => one.status === "unlocked").length, ACHIEVEMENTS.length) + (blank ? `, ${blank} unknown` : ""), achievements, notes };
 }
 
 export function serve() {

@@ -1,4 +1,7 @@
 // Interface texts. To add a language, copy "en", translate it and add it to TEXTS.
+// The "late" texts are for a badge that takes time to appear. They have a date: change them when GitHub says something new in this thread.
+export const DELAYS = "https://github.com/orgs/community/discussions/203416";
+
 const en = {
   lead: "Your GitHub achievements, as progress bars.",
   user: "GitHub username", check: "See my progress", copy: "Copy link", copied: "Link copied.",
@@ -41,6 +44,9 @@ const en = {
   notInLink: "The tiers you chose stay in this browser and are not in it.", unticked: "Tick it if you have it.", blank: "Not filled in",
   missingCounts: (n) => `${n} not filled in`,
   total: (n, all) => `${n} of ${all} unlocked`,
+  late: (tier) => `Don't see the ${tier} badge on the profile?`,
+  lateWhy: "The bar goes by the count and cannot see the badge. In September 2026, GitHub confirmed that some badges arrive late and gave no date for a fix. Some people waited a week or more. Check that achievements are shown in the profile settings. GitHub does not publish the exact rules, and its Support cannot add a badge.",
+  lateThread: "GitHub's thread about the delays", lateSettings: "Profile settings",
   how: {},
   intro: "Type a username to see each achievement, what is left for the next tier and a tip to get there. No login needed.",
   demo: "Try it with octocat",
@@ -101,6 +107,9 @@ const es = {
   notInLink: "Los niveles que has elegido se quedan en este navegador y no van en él.", unticked: "Márcalo si lo tienes.", blank: "Sin rellenar",
   missingCounts: (n) => `${n} sin rellenar`,
   total: (n, all) => `${n} de ${all} conseguidos`,
+  late: (tier) => `¿No ves la insignia de nivel ${tier} en el perfil?`,
+  lateWhy: "La barra se guía por la cantidad y no puede ver la insignia. En septiembre de 2026, GitHub confirmó que algunas insignias llegan tarde y no dio fecha para arreglarlo. Hay quien ha esperado una semana o más. Comprueba que los logros se muestran en los ajustes del perfil. GitHub no publica las reglas exactas y su soporte no puede añadir una insignia.",
+  lateThread: "Hilo de GitHub sobre los retrasos (en inglés)", lateSettings: "Ajustes del perfil",
   how: {
     "pull-shark": "Consigue que se fusionen tus pull requests",
     starstruck: "Consigue estrellas en un solo repositorio",
@@ -170,6 +179,9 @@ const fr = {
   notInLink: "Les niveaux choisis restent dans ce navigateur et n'y figurent pas.", unticked: "Coche la case si tu l'as.", blank: "Non renseigné",
   missingCounts: (n) => `${n} non ${n === 1 ? "renseigné" : "renseignés"}`,
   total: (n, all) => `${n} sur ${all} obtenus`,
+  late: (tier) => `Tu ne vois pas le badge de niveau ${tier} sur le profil ?`,
+  lateWhy: "La barre se base sur le nombre et ne peut pas voir le badge. En septembre 2026, GitHub a confirmé que certains badges arrivent en retard, sans donner de date de correction. Certaines personnes ont attendu une semaine ou plus. Vérifie que les succès sont affichés dans les paramètres du profil. GitHub ne publie pas les règles exactes et son support ne peut pas ajouter un badge.",
+  lateThread: "Fil de GitHub sur les retards (en anglais)", lateSettings: "Paramètres du profil",
   how: {
     "pull-shark": "Fais fusionner tes pull requests",
     starstruck: "Gagne des étoiles sur un seul dépôt",
@@ -239,6 +251,9 @@ const it = {
   notInLink: "I livelli scelti restano in questo browser e non sono nel link.", unticked: "Spunta la casella se ce l'hai.", blank: "Non compilato",
   missingCounts: (n) => `${n} non ${n === 1 ? "compilato" : "compilati"}`,
   total: (n, all) => `${n} di ${all} ottenuti`,
+  late: (tier) => `Non vedi il badge di livello ${tier} sul profilo?`,
+  lateWhy: "La barra si basa sul numero e non può vedere il badge. A settembre 2026 GitHub ha confermato che alcuni badge arrivano in ritardo, senza dare una data per la correzione. Alcune persone hanno aspettato una settimana o più. Controlla che gli obiettivi siano visibili nelle impostazioni del profilo. GitHub non pubblica le regole esatte e il suo supporto non può aggiungere un badge.",
+  lateThread: "Discussione di GitHub sui ritardi (in inglese)", lateSettings: "Impostazioni del profilo",
   how: {
     "pull-shark": "Fai unire le tue pull request",
     starstruck: "Ottieni stelle su un solo repository",
@@ -308,6 +323,9 @@ const pt = {
   notInLink: "Os níveis que escolheste ficam neste navegador e não vão no link.", unticked: "Marca a caixa se a tens.", blank: "Por preencher",
   missingCounts: (n) => `${n} por preencher`,
   total: (n, all) => `${n} de ${all} conseguidas`,
+  late: (tier) => `Não vês o emblema de nível ${tier} no perfil?`,
+  lateWhy: "A barra guia-se pelo número e não consegue ver o emblema. Em setembro de 2026, o GitHub confirmou que alguns emblemas chegam tarde e não deu data para a correção. Houve quem esperasse uma semana ou mais. Confirma que as conquistas estão visíveis nas definições do perfil. O GitHub não publica as regras exatas e o seu suporte não pode acrescentar um emblema.",
+  lateThread: "Tópico do GitHub sobre os atrasos (em inglês)", lateSettings: "Definições do perfil",
   how: {
     "pull-shark": "Consegue que os teus pull requests sejam integrados",
     starstruck: "Ganha estrelas num só repositório",

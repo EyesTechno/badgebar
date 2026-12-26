@@ -24,6 +24,7 @@ To share it, copy the link or download an image. The link only shows what GitHub
 | Pair Extraordinaire, Galaxy Brain, Quickdraw, YOLO, Public Sponsor, Finishing Touch | You type your count. Until you do, the page says it is not filled in |
 
 - It only counts public activity, so the real badge can be higher. GitHub also counts private pull requests, repositories you created in an organization and stars you have lost since. In a check of 65 public profiles in December 2026, the public count gave a lower tier than the real badge for 12 in Pull Shark and 16 in Starstruck, and never a higher one. The page says "at most" for that reason and links to the profile.
+- It cannot see the badges. When a count reaches a tier, the page explains why the badge may not be on the profile yet, with a link to [GitHub's thread about the delays](https://github.com/orgs/community/discussions/203416). Choose the tier you see on the profile and the explanation goes away.
 - Each day you check your progress, the page saves that day's numbers and draws them as a chart. The history starts on your first visit: nothing before that is made up. After a week and three visits it also estimates when you would reach the next tier, or your goal, at that pace.
 - The counts you type, the tiers you choose, that history, your goals, your last username and your language stay in your browser.
 - To move all that to another device, save it to a file at the bottom of the page and load it there.
@@ -49,6 +50,7 @@ The same numbers, for any MCP client. It needs [Node.js](https://nodejs.org) 22 
 It has one tool, `achievement_progress`: for a username, the tier of each achievement, what is left for the next one and where each number comes from. It also takes the tiers you see on the profile and the counts that only you know. Without them, those achievements are unknown, not zero.
 
 - What the page cannot see, it cannot see either. It says that the real badge can be higher, and that the tiers are observed by the community.
+- When a count reaches a tier, it also says why the badge may not be on the profile yet.
 - It only asks `api.github.com`, only reads, and saves nothing.
 - GitHub limits the requests without a token: a check uses one of 60 per hour and two of 10 searches per minute. At the limit, it says when to try again. To have more, put a token without any permission in the variable `BADGEBAR_TOKEN`: one that can read private repositories would count them too. It reads no other token, and never shows it.
 
