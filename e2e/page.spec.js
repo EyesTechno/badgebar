@@ -124,7 +124,7 @@ test("says that the public counts can be lower than the real badges", async ({ p
   await expect(item(page, "Starstruck")).toContainText("at most 11 to go");
   await expect(item(page, "Galaxy Brain")).not.toContainText("at most");
   await page.goto("/?user=nobody");
-  await expect(status(page)).toHaveText("That user does not exist.");
+  await expect(status(page)).toContainText("GitHub has no user called nobody.");
   await expect(page.locator("#real")).toBeHidden();
 });
 
@@ -530,7 +530,14 @@ test("explains invalid and missing users", async ({ page }) => {
   await page.goto("/?user=not_valid");
   await expect(status(page)).toHaveText("Type a valid GitHub username.");
   await page.goto("/?user=nobody");
-  await expect(status(page)).toHaveText("That user does not exist.");
+  await expect(status(page)).toContainText("GitHub has no user called nobody.");
+});
+
+test("says which of two users is missing, and that a name can change", async ({ page }) => {
+  await page.goto("/?user=octocat&vs=nobody");
+  await expect(status(page)).toHaveText(
+    "GitHub has no user called nobody. If the account changed its name, use the new one.",
+  );
 });
 
 test("explains that organizations have no achievements", async ({ page }) => {

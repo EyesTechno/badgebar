@@ -1,4 +1,4 @@
-import { reader } from "./account.js";
+import { reader, userIn } from "./account.js";
 import { lang, t } from "./i18n.js";
 
 const KEPT = 10 * 60 * 1000;
@@ -48,7 +48,7 @@ async function api(path, slim = (data) => data) {
   const response = await fetch("https://api.github.com/" + path, { headers }).catch(() => {
     throw new Error(t.offline);
   });
-  if (response.status === 404) throw new Error(t.missing);
+  if (response.status === 404) throw new Error(t.missing(userIn(path)));
   if (response.status === 403 || response.status === 429) throw new Error(limitText(response.headers));
   if (!response.ok) throw new Error(t.failed);
 

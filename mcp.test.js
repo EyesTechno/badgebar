@@ -169,7 +169,7 @@ test("refuses what it cannot use, and says why", async (t) => {
   ];
   for (const [args, reason] of refused) assert.match((await call(args)).error, reason);
   assert.deepEqual(asked(), []);
-  assert.match((await call({ username: "nobody" })).error, /does not exist/);
+  assert.match((await call({ username: "nobody" })).error, /GitHub has no user called nobody.*changed its name/);
   assert.match((await call({ username: "github" })).error, /is an organization/);
   await assert.rejects(client.callTool({ name: "nope", arguments: {} }), /nope/);
 });
