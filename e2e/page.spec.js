@@ -58,6 +58,30 @@ test("says that the public counts can be lower than the real badges", async ({ p
   await expect(page.locator("#real")).toBeHidden();
 });
 
+test("does not take a count nobody typed for a zero", async ({ page }) => {
+  await page.goto("/?user=octocat");
+  const galaxy = item(page, "Galaxy Brain"), count = page.getByLabel("Galaxy Brain count");
+  await expect(page.locator("#total")).toHaveText("1 of 8 unlocked, 6 not filled in");
+  await expect(galaxy).toContainText("Type your count to see your progress.");
+  await expect(galaxy).not.toContainText("0%");
+  await expect(galaxy.getByRole("progressbar")).toHaveCount(0);
+  await expect(item(page, "YOLO")).toContainText("Tick it if you have it.");
+  await galaxy.locator("summary", { hasText: "Goal" }).click();
+  await page.getByRole("combobox", { name: "Goal for Galaxy Brain" }).selectOption("Gold (32)");
+  await expect(galaxy).toContainText("Goal: gold");
+  await expect(galaxy).not.toContainText("to go");
+  await count.fill("0");
+  await expect(galaxy).toContainText("0%, 2 to go for base");
+  await expect(galaxy).toContainText("Goal: 0%, 32 to go for gold");
+  await expect(page.locator("#total")).toHaveText("1 of 8 unlocked, 5 not filled in");
+  await page.reload();
+  await expect(count).toHaveValue("0");
+  await count.fill("");
+  await expect(galaxy).toContainText("Type your count");
+  await page.getByLabel("Hide unlocked").check();
+  await expect(galaxy).toBeVisible();
+});
+
 test("compares two users from a link", async ({ page }) => {
   await page.goto("/?user=octocat&vs=hubot");
   await expect(item(page, "Pull Shark")).toContainText("vs hubot: 12 (+8)");
@@ -268,7 +292,7 @@ test("shows the count it saved when a typed one is not valid", async ({ page }) 
   await expect(count).toHaveValue("8");
   await count.fill("-5");
   await count.blur();
-  await expect(count).toHaveValue("");
+  await expect(count).toHaveValue("0");
   await expect(item(page, "Galaxy Brain")).toContainText("0%, 2 to go");
 });
 
