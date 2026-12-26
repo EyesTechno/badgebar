@@ -126,6 +126,44 @@
         margin-bottom: 20px;
         cursor: pointer;
       }
+      #readme {
+        margin: 0 0 20px;
+      }
+      #readme ol {
+        margin: 0;
+        padding-left: 22px;
+      }
+      #readme li {
+        padding: 6px 0;
+        border: 0;
+      }
+      #readme p {
+        color: var(--soft);
+        margin: 6px 0;
+      }
+      #readme button {
+        height: 44px;
+        cursor: pointer;
+      }
+      #readme a {
+        display: inline-block;
+        padding: 10px 0;
+      }
+      #readme textarea {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 10px;
+        border: 2px solid var(--ink);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.5 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+        resize: vertical;
+      }
       #clear {
         margin-top: 20px;
         cursor: pointer;
@@ -366,6 +404,26 @@
       <p id="status" role="status" tabindex="-1"></p>
       <button id="copy" type="button" hidden>Copy link</button>
       <button id="image" type="button" hidden></button>
+      <details id="readme" hidden>
+        <summary id="readme-title"></summary>
+        <ol>
+          <li><button id="readme-image" type="button"></button></li>
+          <li>
+            <span id="readme-upload"></span>
+            <a
+              id="readme-guide"
+              href="https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme"
+            ></a>
+          </li>
+          <li>
+            <label id="readme-paste" for="readme-line"></label>
+            <textarea id="readme-line" rows="5" readonly spellcheck="false"></textarea>
+            <button id="readme-copy" type="button"></button>
+          </li>
+        </ol>
+        <p id="readme-old"></p>
+        <p id="readme-status" role="status"></p>
+      </details>
       <p id="total"></p>
       <div id="real" hidden>
         <p id="real-text"></p>

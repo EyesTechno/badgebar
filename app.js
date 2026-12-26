@@ -6,6 +6,7 @@ import { TEXTS, lang, t } from "./i18n.js";
 import { drawCard } from "./image.js";
 import { addToView, readFile, saveFound, writeFile } from "./move.js";
 import { ACHIEVEMENTS, known, parseUser, progress, summary } from "./progress.js";
+import { drawReadmeCard, readmeFile, readmeLine } from "./readme-card.js";
 import { achievementRow, howTo, isGold } from "./row.js";
 import {
   forget,
@@ -50,6 +51,12 @@ function writeTexts() {
     "hide-text": t.hide,
     "real-text": t.real,
     others: t.others,
+    "readme-title": t.readmeTitle,
+    "readme-image": t.readmeImage,
+    "readme-guide": t.readmeGuide,
+    "readme-paste": t.readmePaste,
+    "readme-copy": t.readmeCopy,
+    "readme-old": t.readmeOld,
     "move-title": t.move,
     "move-how": t.moveHow,
   };
@@ -116,8 +123,8 @@ const isShown = () => !$("options").hidden;
 
 function reset() {
   $("list").replaceChildren();
-  for (const id of ["start", "clear", "copy", "image", "options", "real"]) $(id).hidden = true;
-  for (const id of ["total", "status"]) $(id).textContent = "";
+  for (const id of ["start", "clear", "copy", "image", "readme", "options", "real"]) $(id).hidden = true;
+  for (const id of ["total", "status", "readme-status"]) $(id).textContent = "";
   document.title = "BadgeBar";
 }
 
@@ -159,7 +166,9 @@ function show(user, { login, counts }, rival, { isTyped }) {
   record();
   render();
   if (ACHIEVEMENTS.some((achievement) => isGold(achievement, view))) confetti();
-  for (const id of ["copy", "image", "options"]) $(id).hidden = false;
+  $("readme-upload").textContent = t.readmeUpload(login);
+  $("readme-line").value = readmeLine(login);
+  for (const id of ["copy", "image", "readme", "options"]) $(id).hidden = false;
 }
 
 function updateAddress(user, rival, { isNew }) {
@@ -228,12 +237,25 @@ $("copy").onclick = async () => {
   }
 };
 
-$("image").onclick = () => {
+function downloadImage(draw, name) {
   const { matches: dark } = matchMedia("(prefers-color-scheme: dark)");
-  const name = `badgebar-${view.login}.png`;
-  drawCard(view, { dark }).toBlob((blob) => {
+  draw(view, { dark }).toBlob((blob) => {
     if (blob) download(blob, name);
   });
+}
+
+$("image").onclick = () => downloadImage(drawCard, `badgebar-${view.login}.png`);
+$("readme-image").onclick = () => downloadImage(drawReadmeCard, readmeFile(view.login));
+
+$("readme-copy").onclick = async () => {
+  const line = $("readme-line");
+  try {
+    await navigator.clipboard.writeText(line.value);
+    $("readme-status").textContent = t.readmeCopied;
+  } catch {
+    line.select();
+    $("readme-status").textContent = t.readmeBlocked;
+  }
 };
 
 $("clear").onclick = () => {
