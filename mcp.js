@@ -22,7 +22,7 @@ const DESCRIPTION =
   "Says which GitHub profile achievements a person has by their public activity, in which tier, " +
   "and how much is left for the next one. " +
   "Use it for questions about GitHub badges or achievements, such as Pull Shark or Starstruck. " +
-  "Only those two can be read: the other six need a count or a tier that the person says. " +
+  "Only those two can be read: the other six need what someone sees on the profile, or a count from the person. " +
   "Not for organizations, and not for other statistics of an account.";
 
 const NOTES = [
@@ -31,7 +31,9 @@ const NOTES = [
     "GitHub also counts private pull requests, repositories created in an organization and stars lost since then. " +
     "The profile shows the real tier.",
   "GitHub's API does not give the other achievements. " +
-    "Without a count or a tier from the person, they are unknown, not zero.",
+    "Without a count or a tier, they are unknown, not zero. " +
+    "Anyone can see the badges on the profile, unless the person hides them: call again with what it shows, " +
+    "in profile_tiers or, for a badge with a single tier, as 1 in counts.",
   "GitHub does not publish the tiers. These are observed by the community.",
   "Achievements come from real work. " +
     "GitHub does not allow inauthentic activity, such as issues opened only to close them.",
@@ -58,14 +60,14 @@ const INPUT = z.strictObject({
   profile_tiers: profileTiers
     .default({})
     .describe(
-      "Tiers that someone sees on the profile, only if they said it. " +
+      "Tiers that the profile shows, only if someone looked. Never guess them. " +
         "A badge without a number is base, x2 is bronze, x3 is silver and x4 is gold",
     ),
   counts: givenCounts
     .default({})
     .describe(
       "Counts that the person gives for what GitHub's API does not say. " +
-        "For those with a single tier, 1 is that they have it. Never guess them",
+        "For those with a single tier, 1 is that they have it or the profile shows it. Never guess them",
     ),
 });
 

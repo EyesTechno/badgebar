@@ -142,15 +142,26 @@ test("says that the public counts can be lower than the real badges", async ({ p
   await expect(page.locator("#real")).toBeHidden();
 });
 
+test("says how to find what GitHub's API does not give, also for another person", async ({ page }) => {
+  await page.goto("/?user=hubot");
+  await expect(page.locator("#real")).toContainText("does not give the other six, for anyone");
+  await expect(page.locator("#real")).toContainText("they may be hidden");
+  const answers = item(page, "Galaxy Brain").getByRole("link", { name: "Count the accepted answers on GitHub" });
+  await expect(answers).toHaveAttribute(
+    "href",
+    "https://github.com/search?type=discussions&q=answered-by%3Ahubot%20-repo%3Acommunity%2Fcommunity",
+  );
+});
+
 test("does not take a count nobody typed for a zero", async ({ page }) => {
   await page.goto("/?user=octocat");
   const galaxy = item(page, "Galaxy Brain");
   const count = page.getByLabel("Galaxy Brain count");
   await expect(page.locator("#total")).toHaveText("1 of 8 unlocked, 6 not filled in");
-  await expect(galaxy).toContainText("Type your count, or choose the tier on the profile.");
+  await expect(galaxy).toContainText("Choose the tier you see on the profile, or type the count.");
   await expect(galaxy).not.toContainText("0%");
   await expect(galaxy.getByRole("progressbar")).toHaveCount(0);
-  await expect(item(page, "YOLO")).toContainText("Tick it if you have it.");
+  await expect(item(page, "YOLO")).toContainText("Tick it if the badge is on the profile.");
   await open(galaxy, "Goal");
   await goalOf(page, "Galaxy Brain").selectOption("Gold (32)");
   await expect(galaxy).toContainText("Goal: gold");
@@ -162,7 +173,7 @@ test("does not take a count nobody typed for a zero", async ({ page }) => {
   await page.reload();
   await expect(count).toHaveValue("0");
   await count.fill("");
-  await expect(galaxy).toContainText("Type your count");
+  await expect(galaxy).toContainText("Choose the tier you see");
   await page.getByLabel("Hide unlocked").check();
   await expect(galaxy).toBeVisible();
 });
