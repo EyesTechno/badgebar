@@ -80,7 +80,7 @@ const en = {
   lateSettings: "Profile settings",
   how: {},
   intro:
-    "Type a username to see each achievement, what is left for the next tier and a tip to get there. No login needed.",
+    "Achievements are badges that GitHub adds to a profile by itself, for example for merged pull requests. Type a username to see each achievement, what is left for the next tier and a tip to get there. No login needed.",
   demo: "Try it with octocat",
   steps: (tiers) => (tiers.length > 1 ? `Tiers: ${tiers.join(", ")}` : "Single tier"),
   rival: "Compare with (optional)",
@@ -187,7 +187,7 @@ const es = {
     "finishing-touch": "Mejora la interfaz de GitHub con pull requests fusionados",
   },
   intro:
-    "Escribe un usuario para ver cada logro, lo que falta para el siguiente nivel y un consejo para llegar. No hace falta iniciar sesión.",
+    "Los logros son insignias que GitHub añade por su cuenta a un perfil, por ejemplo por pull requests fusionados. Escribe un usuario para ver cada logro, lo que falta para el siguiente nivel y un consejo para llegar. No hace falta iniciar sesión.",
   demo: "Probar con octocat",
   steps: (tiers) => (tiers.length > 1 ? `Niveles: ${tiers.join(", ")}` : "Nivel único"),
   rival: "Comparar con (opcional)",
@@ -294,7 +294,7 @@ const fr = {
     "finishing-touch": "Améliore l'interface de GitHub avec des pull requests fusionnées",
   },
   intro:
-    "Écris un nom d'utilisateur pour voir chaque succès, ce qu'il manque pour le niveau suivant et un conseil pour y arriver. Sans connexion.",
+    "Les succès sont des badges que GitHub ajoute de lui-même à un profil, par exemple pour des pull requests fusionnées. Écris un nom d'utilisateur pour voir chaque succès, ce qu'il manque pour le niveau suivant et un conseil pour y arriver. Sans connexion.",
   demo: "Essayer avec octocat",
   steps: (tiers) => (tiers.length > 1 ? `Niveaux : ${tiers.join(", ")}` : "Niveau unique"),
   rival: "Comparer avec (facultatif)",
@@ -402,7 +402,7 @@ const it = {
     "finishing-touch": "Migliora l'interfaccia di GitHub con pull request unite",
   },
   intro:
-    "Scrivi un utente per vedere ogni obiettivo, quanto manca al livello successivo e un consiglio per arrivarci. Senza accesso.",
+    "Gli obiettivi sono badge che GitHub aggiunge da solo a un profilo, per esempio per le pull request unite. Scrivi un utente per vedere ogni obiettivo, quanto manca al livello successivo e un consiglio per arrivarci. Senza accesso.",
   demo: "Prova con octocat",
   steps: (tiers) => (tiers.length > 1 ? `Livelli: ${tiers.join(", ")}` : "Livello unico"),
   rival: "Confronta con (facoltativo)",
@@ -509,7 +509,7 @@ const pt = {
     "finishing-touch": "Melhora a interface do GitHub com pull requests integrados",
   },
   intro:
-    "Escreve um utilizador para ver cada conquista, o que falta para o nível seguinte e uma dica para lá chegar. Sem iniciar sessão.",
+    "As conquistas são emblemas que o GitHub põe sozinho num perfil, por exemplo por pull requests integrados. Escreve um utilizador para ver cada conquista, o que falta para o nível seguinte e uma dica para lá chegar. Sem iniciar sessão.",
   demo: "Experimentar com octocat",
   steps: (tiers) => (tiers.length > 1 ? `Níveis: ${tiers.join(", ")}` : "Nível único"),
   rival: "Comparar com (opcional)",

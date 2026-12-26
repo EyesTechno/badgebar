@@ -106,8 +106,9 @@ async function savedFile(page) {
   return readFile(await file.path(), "utf8");
 }
 
-test("shows every achievement before a search", async ({ page }) => {
+test("says what achievements are and shows each one before a search", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("#intro")).toContainText("Achievements are badges that GitHub adds to a profile");
   await expect(page.getByRole("listitem")).toHaveCount(8);
 });
 
