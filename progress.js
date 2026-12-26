@@ -24,3 +24,10 @@ export function progress(tiers, count) {
   const next = tiers[level] ?? null;
   return { level, next, left: next === null ? 0 : next - count, percent: next === null ? 100 : Math.floor((count / next) * 100) };
 }
+
+// Where a bar starts: the count, or the start of the tier someone sees on the profile (its index) when that is higher.
+// "floor" is true in the second case: the exact count is somewhere above. The count is undefined when nobody knows it.
+export function standing(tiers, count, tier) {
+  const start = tiers[tier] ?? 0, floor = start > (count ?? 0);
+  return { n: floor ? start : count, floor };
+}

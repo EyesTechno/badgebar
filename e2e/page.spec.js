@@ -62,7 +62,7 @@ test("does not take a count nobody typed for a zero", async ({ page }) => {
   await page.goto("/?user=octocat");
   const galaxy = item(page, "Galaxy Brain"), count = page.getByLabel("Galaxy Brain count");
   await expect(page.locator("#total")).toHaveText("1 of 8 unlocked, 6 not filled in");
-  await expect(galaxy).toContainText("Type your count to see your progress.");
+  await expect(galaxy).toContainText("Type your count, or choose the tier on the profile.");
   await expect(galaxy).not.toContainText("0%");
   await expect(galaxy.getByRole("progressbar")).toHaveCount(0);
   await expect(item(page, "YOLO")).toContainText("Tick it if you have it.");
@@ -80,6 +80,84 @@ test("does not take a count nobody typed for a zero", async ({ page }) => {
   await expect(galaxy).toContainText("Type your count");
   await page.getByLabel("Hide unlocked").check();
   await expect(galaxy).toBeVisible();
+});
+
+test("starts the bars from the tier on the profile", async ({ page }) => {
+  await page.goto("/?user=octocat");
+  const shark = item(page, "Pull Shark"), seen = page.getByRole("combobox", { name: "Tier on the profile: Pull Shark" });
+  await expect(shark).toContainText("Bronze unlocked. 15%, at most 108 to go for silver");
+  await seen.focus();
+  await seen.selectOption("Silver (x3)");
+  await expect(seen).toBeFocused();
+  await expect(shark).toContainText("Silver unlocked. 12%, at most 896 to go for gold");
+  await expect(shark).toContainText("Counted from the start of silver (128): the exact count is not known.");
+  // A lower tier than the public count does not take anything away.
+  await seen.selectOption("Base");
+  await expect(shark).toContainText("Bronze unlocked. 15%, at most 108 to go for silver");
+  await expect(shark).not.toContainText("Counted from");
+  await seen.selectOption("Gold (x4)");
+  await expect(shark).toContainText("Every tier unlocked.");
+  await page.reload();
+  await expect(shark).toContainText("Every tier unlocked.");
+  await expect(seen).toHaveValue("3");
+
+  // Without a count, the tier is enough.
+  const galaxy = item(page, "Galaxy Brain");
+  await page.getByRole("combobox", { name: "Tier on the profile: Galaxy Brain" }).selectOption("Bronze (x2)");
+  await expect(galaxy).toContainText("Bronze unlocked. 50%, at most 8 to go for silver");
+  await expect(page.locator("#total")).toHaveText("2 of 8 unlocked, 5 not filled in");
+  await galaxy.locator("summary", { hasText: "Goal" }).click();
+  await page.getByRole("combobox", { name: "Goal for Galaxy Brain" }).selectOption("Gold (32)");
+  await expect(galaxy).toContainText("Goal: 25%, at most 24 to go for gold");
+  await page.getByLabel("Galaxy Brain count").fill("12");
+  await expect(galaxy).toContainText("Bronze unlocked. 75%, 4 to go for silver");
+  await expect(galaxy).toContainText("Goal: 37%, 20 to go for gold");
+
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Clear my data" }).click();
+  await expect(seen).toHaveValue("");
+  expect(await page.evaluate(() => localStorage.getItem("badgebar-tiers:octocat"))).toBeNull();
+});
+
+test("says that the link does not have the chosen tiers", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.copied = text; } } }));
+  await page.goto("/?user=octocat");
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.locator("#status")).toHaveText("Link copied.");
+  await page.getByRole("combobox", { name: "Tier on the profile: Pull Shark" }).selectOption("Gold (x4)");
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.locator("#status")).toHaveText("Link copied. The tiers you chose stay in this browser and are not in it.");
+  expect(await page.evaluate(() => window.copied)).toMatch(/\?user=octocat$/);
+});
+
+test("does not estimate a date from a count below the tier on the profile", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const day = (back) => { const d = new Date(); d.setDate(d.getDate() - back); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"); };
+    localStorage.setItem("badgebar-history:octocat", JSON.stringify([{ day: day(20), counts: { "pull-shark": 2 } }, { day: day(10), counts: { "pull-shark": 9 } }]));
+  });
+  await page.goto("/?user=octocat");
+  await expect(item(page, "Pull Shark")).toContainText("Estimate");
+  await page.getByRole("combobox", { name: "Tier on the profile: Pull Shark" }).selectOption("Silver (x3)");
+  await expect(item(page, "Pull Shark")).not.toContainText("Estimate");
+});
+
+test("moves the tiers to another device and keeps the higher one", async ({ page }) => {
+  await page.goto("/?user=octocat");
+  await page.getByRole("combobox", { name: "Tier on the profile: Starstruck" }).selectOption("Silver (x3)");
+  await page.getByText("Move my counts to another device").click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save to a file" }).click();
+  const text = await readFile(await (await download).path(), "utf8");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole("combobox", { name: "Tier on the profile: Pull Shark" }).selectOption("Gold (x4)");
+  await page.getByRole("combobox", { name: "Tier on the profile: Starstruck" }).selectOption("Base");
+  await page.getByText("Move my counts to another device").click();
+  await loadFile(page, text);
+  await expect(page.locator("#move-status")).toHaveText("Counts loaded for octocat.");
+  await expect(page.getByRole("combobox", { name: "Tier on the profile: Starstruck" })).toHaveValue("2");
+  await expect(page.getByRole("combobox", { name: "Tier on the profile: Pull Shark" })).toHaveValue("3");
 });
 
 test("compares two users from a link", async ({ page }) => {

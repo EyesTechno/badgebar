@@ -8,11 +8,13 @@ Type a GitHub username and get a progress bar for each achievement, with what is
 
 Add a second username to compare two people: `https://eyestechno.github.io/badgebar/?user=octocat&vs=torvalds`
 
+GitHub's API does not give the tier of a badge. If you see a higher one on the profile (x2, x3 or x4), choose it under that badge: the bar then starts there and never shows less. "At most 896 to go" means that the exact count is not known, so it is measured from the start of that tier.
+
 You can also sort by the closest achievement, hide the unlocked ones and open a tip for each one. Set a goal, such as gold, to see how far you are from that tier and not only from the next one. Under Pull Shark, a chart shows when the pull requests were merged. It counts the last 300, and says so when there are more.
 
 The page is in English, Spanish, French, Italian and Portuguese, and follows the language of your browser. You can change it at the bottom of the page.
 
-To share it, copy the link or download an image. The link only shows what GitHub makes public; the image also has the counts you typed, marked as such.
+To share it, copy the link or download an image. The link only shows what GitHub's API gives, so the tiers you chose are not in it: anyone could write a link with any tier for anyone. The image has the counts and tiers you filled in, marked as such.
 
 ## What it can and cannot see
 
@@ -23,7 +25,7 @@ To share it, copy the link or download an image. The link only shows what GitHub
 
 - It only counts public activity, so the real badge can be higher. GitHub also counts private pull requests, repositories you created in an organization and stars you have lost since. In a check of 65 public profiles in December 2026, the public count gave a lower tier than the real badge for 12 in Pull Shark and 16 in Starstruck, and never a higher one. The page says "at most" for that reason and links to the profile.
 - Each day you check your progress, the page saves that day's numbers and draws them as a chart. The history starts on your first visit: nothing before that is made up. After a week and three visits it also estimates when you would reach the next tier, or your goal, at that pace.
-- The counts you type, that history, your goals, your last username and your language stay in your browser.
+- The counts you type, the tiers you choose, that history, your goals, your last username and your language stay in your browser.
 - To move all that to another device, save it to a file at the bottom of the page and load it there.
 - No login, no token, no tracking.
 - GitHub limits how many checks you can make without logging in, so answers are kept for 10 minutes in the same tab.
