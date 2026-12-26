@@ -21,6 +21,7 @@ async function api(path, slim = (data) => data) {
 
 export async function load(user) {
   const profile = await api("users/" + user);
+  if (profile.type === "Organization") throw new Error(t.organization(profile.login));
   const [prs, repos] = await Promise.all([
     api(`search/issues?per_page=1&q=${encodeURIComponent(`author:${user} is:pr is:merged`)}`),
     api(`search/repositories?per_page=1&sort=stars&order=desc&q=${encodeURIComponent(`user:${user}`)}`),

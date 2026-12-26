@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 
 // GitHub's API is faked, so the tests never touch the network or its request limit.
-const USERS = { octocat: { login: "octocat", prs: 20, stars: 5 }, hubot: { login: "hubot", prs: 12, stars: 40 }, monalisa: { login: "monalisa", prs: 420, stars: 0 } };
+const USERS = { octocat: { login: "octocat", prs: 20, stars: 5 }, hubot: { login: "hubot", prs: 12, stars: 40 }, monalisa: { login: "monalisa", prs: 420, stars: 0 }, github: { login: "github", type: "Organization", prs: 0, stars: 9000 } };
 
 const fakeApi = (page) =>
   page.route("https://api.github.com/**", (route) => {
@@ -17,7 +17,7 @@ const fakeApi = (page) =>
       return route.fulfill({ json: { total_count: user.prs, items } });
     }
     if (url.pathname === "/search/repositories") return route.fulfill({ json: { items: [{ stargazers_count: user.stars }] } });
-    return route.fulfill({ json: { login: user.login } });
+    return route.fulfill({ json: { login: user.login, type: user.type || "User" } });
   });
 
 test.beforeEach(({ page }) => fakeApi(page));
@@ -331,6 +331,14 @@ test("explains invalid and missing users", async ({ page }) => {
   await expect(page.locator("#status")).toHaveText("Type a valid GitHub username.");
   await page.goto("/?user=nobody");
   await expect(page.locator("#status")).toHaveText("That user does not exist.");
+});
+
+test("explains that organizations have no achievements", async ({ page }) => {
+  for (const link of ["/?user=github", "/?user=octocat&vs=github"]) {
+    await page.goto(link);
+    await expect(page.locator("#status")).toHaveText("github is an organization. Only people have achievements.");
+    await expect(page.getByRole("listitem")).toHaveCount(0);
+  }
 });
 
 test("changes the language and remembers it", async ({ page }) => {
