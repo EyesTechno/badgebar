@@ -21,3 +21,12 @@ test("translations describe every achievement", () => {
 test("every language has a tip for each achievement", () => {
   for (const { tips } of Object.values(TEXTS)) assert.deepEqual(Object.keys(tips).sort(), ACHIEVEMENTS.map((a) => a.id).sort());
 });
+
+test("the tips do not ask anyone to stage an achievement", () => {
+  for (const [code, { how, tips }] of Object.entries(TEXTS)) {
+    assert.match(tips.quickdraw, /Do not open|No abras|N'ouvre pas|Non aprire|Não abras/, code);
+    assert.match(tips.yolo, /Do not skip|No te saltes|Ne saute pas|Non saltare|Não saltes/, code);
+    // GitHub's own record of this badge says "Merged without a review".
+    assert.match(how.yolo ?? ACHIEVEMENTS.find((a) => a.id === "yolo").how, /without a review|sin revisión|sans relecture|senza revisione|sem revisão/, code);
+  }
+});
