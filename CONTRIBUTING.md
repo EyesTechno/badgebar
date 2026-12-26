@@ -27,6 +27,8 @@ To skip the commits that only change the format in `git blame`, run `git config 
 | `history.js`, `chart.js` | The daily snapshots and the chart that shows them |
 | `timeline.js` | Groups merged pull requests by day, week, month or year |
 | `image.js` | The picture to download |
+| `readme-card.js` | The narrow picture for the README of a profile, and the text that shows it there |
+| `drawing.js` | What both pictures share |
 | `account.js` | What is asked to GitHub about someone, for the page and the MCP server |
 | `github.js` | The calls of the page to GitHub's API |
 | `mcp.js`, `cli.js` | The MCP server and the command that starts it |

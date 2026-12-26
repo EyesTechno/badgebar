@@ -90,17 +90,19 @@ async function downloadFrom(page, button) {
   return download;
 }
 
-// The texts of the downloaded image, with the width of each one and the most it can take, noted when the page draws them.
-async function imageDrawing(page) {
+// The texts of the downloaded image, noted when the page draws them: the width of each one, the most it can take,
+// and the size of its letters as a part of the width of the image.
+async function imageDrawing(page, button = "Download image") {
   await page.evaluate(() => {
     globalThis.drawn = [];
     const { fillText } = CanvasRenderingContext2D.prototype;
     CanvasRenderingContext2D.prototype.fillText = function (text, x, y, max) {
-      globalThis.drawn.push({ text, width: this.measureText(text).width, max });
+      const letters = (parseFloat(this.font.match(/[\d.]+(?=px)/)[0]) * this.getTransform().a) / this.canvas.width;
+      globalThis.drawn.push({ text, width: this.measureText(text).width, max, letters });
       return fillText.call(this, text, x, y, max);
     };
   });
-  await downloadFrom(page, "Download image");
+  await downloadFrom(page, button);
   return page.evaluate(() => globalThis.drawn);
 }
 
@@ -513,6 +515,43 @@ test("downloads an image of the progress", async ({ page }) => {
   expect(file.suggestedFilename()).toBe("badgebar-octocat.png");
   expect(png.subarray(1, 4).toString()).toBe("PNG");
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
+test("gives an image for a README that can be read on a phone", async ({ page }) => {
+  // What GitHub leaves for the README of a profile on a phone of 360 px.
+  const readmeWidth = 278;
+  const smallestLetters = 12;
+  await page.goto("/");
+  await expect(page.locator("#readme")).toBeHidden();
+  await page.goto("/?user=octocat");
+  await open(page.locator("#readme"), "Put it in the README of my profile");
+  const drawing = await imageDrawing(page, "Download the README image");
+  const texts = drawing.map(({ text }) => text);
+  expect(texts).toEqual(expect.arrayContaining(["octocat", "1 of 8 unlocked", "Pull Shark", "Finishing Touch"]));
+  expect(texts).toContain("eyestechno.github.io/badgebar");
+  for (const { text, letters } of drawing) {
+    expect(letters * readmeWidth, text).toBeGreaterThanOrEqual(smallestLetters);
+  }
+});
+
+test("gives the text that shows that image in a README", async ({ page }) => {
+  await page.addInitScript(() => {
+    const writeText = () => Promise.reject(new Error("blocked"));
+    Object.defineProperty(navigator, "clipboard", { value: { writeText } });
+  });
+  await page.goto("/?user=octocat");
+  const section = page.locator("#readme");
+  await open(section, "Put it in the README of my profile");
+  await expect(section).toContainText("to your repository octocat/octocat");
+  const file = await downloadFrom(page, "Download the README image");
+  const line = page.getByLabel("Paste this in its README.md:");
+  const image = `<img src="${file.suggestedFilename()}" width="360" alt="My GitHub achievements">`;
+  await expect(line).toHaveValue(`<a href="https://eyestechno.github.io/badgebar/?user=octocat">${image}</a>`);
+
+  // Whoever cannot use the button finds the text already selected.
+  await section.getByRole("button", { name: "Copy the text" }).click();
+  await expect(section).toContainText("copy the selected text");
+  expect(await line.evaluate((field) => field.selectionEnd - field.selectionStart)).toBeGreaterThan(100);
 });
 
 test("says on the image the day of its numbers", async ({ page }) => {
