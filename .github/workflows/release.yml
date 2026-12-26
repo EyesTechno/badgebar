@@ -54,7 +54,8 @@ jobs:
       fail-fast: false
       matrix:
         # GitHub often has no free macOS runner, so a pull request does not wait for one.
-        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
+        # GitHub often has no free arm64 Mac, and then macos-latest fails without starting.
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest", "windows-latest", "macos-15-intel"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     permissions:
