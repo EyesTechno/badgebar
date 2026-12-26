@@ -14,7 +14,15 @@ You can also sort by the closest achievement, hide the unlocked ones and open a 
 
 The page is in English, Spanish, French, Italian and Portuguese, and follows the language of your browser. You can change it at the bottom of the page.
 
-To share it, copy the link or download an image. The link only shows what GitHub's API gives, so the tiers you chose are not in it: anyone could write a link with any tier for anyone. The image has the counts and tiers you filled in, marked as such.
+To share it, copy the link or download an image. The link only shows what GitHub's API gives, so the tiers you chose are not in it: anyone could write a link with any tier for anyone. The image has the counts and tiers you filled in, marked as such, and the day it was made.
+
+To show the image in the README of your profile, add it to the repository that has your username as its name, and link it to the page:
+
+```md
+[![My GitHub achievements](badgebar-octocat.png)](https://eyestechno.github.io/badgebar/?user=octocat)
+```
+
+The image does not change by itself: download it again when your numbers change. The link always shows what GitHub's API gives that day.
 
 ## What it can and cannot see
 

@@ -498,6 +498,13 @@ test("downloads an image of the progress", async ({ page }) => {
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
 });
 
+test("says on the image the day of its numbers", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-26T12:00:00Z"));
+  await page.goto("/?user=octocat");
+  await expect(status(page)).toHaveText("Progress for octocat");
+  expect(await imageTexts(page)).toContain("Dec 26, 2026 · eyestechno.github.io/badgebar");
+});
+
 test("marks on the image only what was filled in by hand", async ({ page }) => {
   const legend = "* Filled in by hand, not checked with GitHub";
   await page.goto("/?user=octocat");
