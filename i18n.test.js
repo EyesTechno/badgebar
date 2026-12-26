@@ -30,3 +30,11 @@ test("the tips do not ask anyone to stage an achievement", () => {
     assert.match(how.yolo ?? ACHIEVEMENTS.find((a) => a.id === "yolo").how, /without a review|sin revisión|sans relecture|senza revisione|sem revisão/, code);
   }
 });
+
+test("Finishing Touch is about GitHub's own interface", () => {
+  // GitHub's text for this badge: "authored merged pull requests that improved GitHub's UI quality".
+  for (const [code, { how, tips }] of Object.entries(TEXTS)) {
+    assert.match(how["finishing-touch"] ?? ACHIEVEMENTS.find((a) => a.id === "finishing-touch").how, /GitHub/, code);
+    assert.match(tips["finishing-touch"], /its own interface|su propia interfaz|sa propre interface|la sua interfaccia|a sua própria interface/, code);
+  }
+});

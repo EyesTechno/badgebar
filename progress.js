@@ -9,7 +9,7 @@ export const ACHIEVEMENTS = [
   { id: "quickdraw", name: "Quickdraw", how: "Close an issue or pull request within 5 minutes", tiers: [1] },
   { id: "yolo", name: "YOLO", how: "Merge a pull request without a review", tiers: [1] },
   { id: "sponsor", name: "Public Sponsor", how: "Sponsor someone through GitHub Sponsors", tiers: [1] },
-  { id: "finishing-touch", name: "Finishing Touch", how: "Merge pull requests that polish a user interface", tiers: [1, 4, 16, 32] },
+  { id: "finishing-touch", name: "Finishing Touch", how: "Improve GitHub's own interface with merged pull requests", tiers: [1, 4, 16, 32] },
 ];
 
 // Accepts "octocat", "@octocat" or a profile URL. Returns "" when it is not a valid username.

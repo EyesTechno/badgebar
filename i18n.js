@@ -52,7 +52,7 @@ const en = {
     quickdraw: "It comes by itself when you close something opened by mistake or a duplicate. Do not open issues just to close them: GitHub does not allow inauthentic activity.",
     yolo: "It comes from merging without a review, which happens when you work alone. Do not skip a review that your project needs just to get it.",
     sponsor: "Pick a developer whose work you use and make the sponsorship public.",
-    "finishing-touch": "Merge a change that makes a page look or read better. GitHub decides which ones count.",
+    "finishing-touch": "GitHub gives it for improving its own interface, not other pages, so it is probably out of reach unless you work on GitHub.",
   },
 };
 
@@ -103,7 +103,7 @@ const es = {
     quickdraw: "Cierra un issue o pull request en menos de 5 minutos",
     yolo: "Fusiona un pull request sin revisión",
     sponsor: "Patrocina a alguien con GitHub Sponsors",
-    "finishing-touch": "Fusiona pull requests que mejoren una interfaz",
+    "finishing-touch": "Mejora la interfaz de GitHub con pull requests fusionados",
   },
   intro: "Escribe un usuario para ver cada logro, lo que falta para el siguiente nivel y un consejo para llegar. No hace falta iniciar sesión.",
   demo: "Probar con octocat",
@@ -118,7 +118,7 @@ const es = {
     quickdraw: "Sale solo cuando cierras algo abierto por error o repetido. No abras issues solo para cerrarlos: GitHub no permite la actividad falsa.",
     yolo: "Sale al fusionar sin revisión, algo normal cuando trabajas solo en un proyecto. No te saltes una revisión que haga falta solo para conseguirlo.",
     sponsor: "Elige a alguien cuyo trabajo uses y haz público el patrocinio.",
-    "finishing-touch": "Fusiona un cambio que haga una página más bonita o más clara. GitHub decide cuáles cuentan.",
+    "finishing-touch": "GitHub lo da por mejorar su propia interfaz, no otras páginas, así que seguramente no está a tu alcance si no trabajas en GitHub.",
   },
 };
 
@@ -169,7 +169,7 @@ const fr = {
     quickdraw: "Ferme une issue ou une pull request en moins de 5 minutes",
     yolo: "Fusionne une pull request sans relecture",
     sponsor: "Parraine quelqu'un avec GitHub Sponsors",
-    "finishing-touch": "Fusionne des pull requests qui soignent une interface",
+    "finishing-touch": "Améliore l'interface de GitHub avec des pull requests fusionnées",
   },
   intro: "Écris un nom d'utilisateur pour voir chaque succès, ce qu'il manque pour le niveau suivant et un conseil pour y arriver. Sans connexion.",
   demo: "Essayer avec octocat",
@@ -184,7 +184,7 @@ const fr = {
     quickdraw: "Il vient tout seul quand tu fermes un doublon ou quelque chose ouvert par erreur. N'ouvre pas d'issues juste pour les fermer : GitHub interdit l'activité factice.",
     yolo: "Il vient d'une fusion sans relecture, ce qui arrive quand on travaille seul. Ne saute pas une relecture utile au projet juste pour l'obtenir.",
     sponsor: "Choisis quelqu'un dont tu utilises le travail et rends le parrainage public.",
-    "finishing-touch": "Fusionne un changement qui rend une page plus belle ou plus claire. GitHub décide lesquels comptent.",
+    "finishing-touch": "GitHub le donne pour l'amélioration de sa propre interface, pas d'autres pages : il est sans doute hors de portée si tu ne travailles pas sur GitHub.",
   },
 };
 
@@ -235,7 +235,7 @@ const it = {
     quickdraw: "Chiudi una issue o una pull request entro 5 minuti",
     yolo: "Unisci una pull request senza revisione",
     sponsor: "Sostieni qualcuno con GitHub Sponsors",
-    "finishing-touch": "Unisci pull request che curano un'interfaccia",
+    "finishing-touch": "Migliora l'interfaccia di GitHub con pull request unite",
   },
   intro: "Scrivi un utente per vedere ogni obiettivo, quanto manca al livello successivo e un consiglio per arrivarci. Senza accesso.",
   demo: "Prova con octocat",
@@ -250,7 +250,7 @@ const it = {
     quickdraw: "Arriva da solo quando chiudi un duplicato o qualcosa aperto per errore. Non aprire issue solo per chiuderle: GitHub non permette attività fittizie.",
     yolo: "Arriva quando unisci senza revisione, come succede se lavori da solo. Non saltare una revisione che serve al progetto solo per ottenerlo.",
     sponsor: "Scegli qualcuno di cui usi il lavoro e rendi pubblica la sponsorizzazione.",
-    "finishing-touch": "Unisci una modifica che renda una pagina più bella o più chiara. GitHub decide quali contano.",
+    "finishing-touch": "GitHub lo dà a chi migliora la sua interfaccia, non altre pagine, quindi probabilmente è fuori portata se non lavori su GitHub.",
   },
 };
 
@@ -301,7 +301,7 @@ const pt = {
     quickdraw: "Fecha uma issue ou um pull request em menos de 5 minutos",
     yolo: "Integra um pull request sem revisão",
     sponsor: "Patrocina alguém no GitHub Sponsors",
-    "finishing-touch": "Integra pull requests que melhorem uma interface",
+    "finishing-touch": "Melhora a interface do GitHub com pull requests integrados",
   },
   intro: "Escreve um utilizador para ver cada conquista, o que falta para o nível seguinte e uma dica para lá chegar. Sem iniciar sessão.",
   demo: "Experimentar com octocat",
@@ -316,7 +316,7 @@ const pt = {
     quickdraw: "Aparece por si quando fechas um duplicado ou algo aberto por engano. Não abras issues só para as fechar: o GitHub não permite atividade falsa.",
     yolo: "Vem de integrar sem revisão, o que acontece quando trabalhas sozinho. Não saltes uma revisão de que o projeto precisa só para a conseguir.",
     sponsor: "Escolhe alguém cujo trabalho usas e torna o patrocínio público.",
-    "finishing-touch": "Integra uma alteração que deixe uma página mais bonita ou mais clara. O GitHub decide quais contam.",
+    "finishing-touch": "O GitHub dá-a a quem melhora a sua própria interface, não outras páginas, por isso deve estar fora de alcance se não trabalhas no GitHub.",
   },
 };
 
