@@ -319,7 +319,7 @@ test("hides the unlocked achievements", async ({ page }) => {
 });
 
 test("explains invalid and missing users", async ({ page }) => {
-  await page.goto("/?user=not--valid");
+  await page.goto("/?user=not_valid");
   await expect(page.locator("#status")).toHaveText("Type a valid GitHub username.");
   await page.goto("/?user=nobody");
   await expect(page.locator("#status")).toHaveText("That user does not exist.");
