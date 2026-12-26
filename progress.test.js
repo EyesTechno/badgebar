@@ -24,7 +24,11 @@ test("measures progress towards the next tier", () => {
 });
 
 test("tiers always go up and ids are unique", () => {
-  for (const { tiers } of ACHIEVEMENTS) assert.deepEqual(tiers, tiers.toSorted((a, b) => a - b));
+  for (const { tiers } of ACHIEVEMENTS)
+    assert.deepEqual(
+      tiers,
+      tiers.toSorted((a, b) => a - b),
+    );
   assert.equal(new Set(ACHIEVEMENTS.map(({ id }) => id)).size, ACHIEVEMENTS.length);
 });
 

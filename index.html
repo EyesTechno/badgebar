@@ -1,95 +1,381 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BadgeBar</title>
-<meta name="description" content="See how close you are to your next GitHub achievement.">
-<meta property="og:title" content="BadgeBar">
-<meta property="og:description" content="See how close you are to your next GitHub achievement.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://eyestechno.github.io/badgebar/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a1630'/%3E%3Crect x='6' y='9' width='20' height='5' rx='2.5' fill='%23b4f03c'/%3E%3Crect x='6' y='18' width='11' height='5' rx='2.5' fill='%23b4f03c'/%3E%3C/svg%3E">
-<style>
-:root { color-scheme: light dark; --bg: light-dark(#fff7e8, #1c1420); --ink: light-dark(#2a1630, #fbeedd); --soft: light-dark(#6d5872, #bda9bf); --track: light-dark(#f0dfc8, #35283b); --hot: light-dark(#5a9600, #b4f03c); }
-* { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
-main { max-width: 760px; margin: auto; padding: clamp(28px, 7vw, 72px) 20px; }
-h1 { font-size: clamp(40px, 9vw, 68px); line-height: 1; margin: 0 0 12px; letter-spacing: -.03em; }
-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
-input, button { font: inherit; height: 48px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg); color: var(--ink); padding: 0 14px; }
-::placeholder { color: var(--soft); opacity: 1; }
-form input { flex: 1 1 220px; }
-form button { background: var(--ink); color: var(--bg); font-weight: 700; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
-#status { min-height: 1.5em; color: var(--soft); margin: 0 0 12px; }
-#total { font-size: 24px; font-weight: 800; margin: 0 0 16px; }
-#total:empty { display: none; }
-#real { color: var(--soft); font-size: 15px; margin: 0 0 8px; }
-#real a { display: inline-block; padding: 10px 0; }
-#options label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: 20px; cursor: pointer; }
-#options input { width: 22px; height: 22px; accent-color: var(--hot); }
-#demo { margin-bottom: 24px; cursor: pointer; }
-#copy, #image { height: 44px; margin-bottom: 20px; cursor: pointer; }
-#clear { margin-top: 20px; cursor: pointer; }
-#move { margin-top: 24px; }
-#move p { color: var(--soft); margin: 0 0 12px; }
-#move button { margin: 0 4px 12px 0; cursor: pointer; }
-ul { list-style: none; margin: 0; padding: 0; }
-li { padding: 18px 0; border-top: 2px solid var(--track); }
-li header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-h2 { font-size: 20px; margin: 0; }
-li p, footer { color: var(--soft); margin: 0; font-size: 15px; }
-li input { flex: none; width: 92px; height: 44px; text-align: center; }
-li input[type=checkbox] { width: 28px; height: 28px; accent-color: var(--hot); cursor: pointer; }
-details { margin-top: 6px; font-size: 15px; }
-li details a { display: inline-block; padding: 10px 16px 10px 0; }
-summary { width: fit-content; padding: 8px 0; cursor: pointer; }
-.chart { display: block; width: 100%; max-width: 480px; margin: 4px 0; }
-.chart text { font-size: 12px; fill: var(--soft); }
-.chart .grid { stroke: var(--track); stroke-width: 1; }
-.chart polyline { fill: none; stroke: var(--hot); stroke-width: 2; stroke-linejoin: round; }
-.chart rect { fill: var(--hot); }
-.chart .hit { fill: transparent; }
-.chart circle { fill: var(--hot); }
-li .versus { color: var(--ink); font-weight: 700; }
-.bar.gold i { background: light-dark(#c98a00, #ffcc33); }
-.medal { display: inline-block; position: relative; width: 18px; height: 18px; border: 3px solid #c98a00; border-radius: 50%; background: #ffcc33; vertical-align: -2px; }
-.medal[hidden] { display: none; }
-.medal::after { content: ""; position: absolute; z-index: -1; left: 1px; top: 10px; width: 10px; height: 12px; background: #d6336c; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%); }
-.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.confetti i { position: absolute; top: -20px; width: 9px; height: 14px; animation: fall 2.4s ease-in forwards; }
-@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
-.count { flex: none; font-size: 24px; font-weight: 800; }
-.bar { height: 14px; border-radius: 7px; background: var(--track); margin: 12px 0 6px; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--hot); border-radius: 7px; transition: width .3s; }
-.bar.thin { height: 6px; margin: 4px 0 6px; }
-li .seen { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; font-size: 15px; }
-li .goal p { color: var(--ink); }
-footer { margin-top: 32px; }
-select { font: inherit; height: 44px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bg); color: var(--ink); }
-footer nav a { display: inline-block; padding: 12px 16px 12px 0; }
-a { color: inherit; }
-@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
-</style>
-</head>
-<body>
-<main>
-<h1>BadgeBar</h1>
-<p id="lead">Your GitHub achievements, as progress bars.</p>
-<form id="form"><input id="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false"><input id="rival" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="go">See my progress</button></form>
-<p id="status" role="status" tabindex="-1"></p>
-<button id="copy" type="button" hidden>Copy link</button>
-<button id="image" type="button" hidden></button>
-<p id="total"></p>
-<p id="real" hidden><span id="real-text"></span> <a id="real-link"></a></p>
-<p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label><label><input type="checkbox" id="hide"> <span id="hide-text"></span></label></p>
-<section id="start" hidden><p id="intro"></p><button id="demo" type="button"></button></section>
-<ul id="list"></ul>
-<button id="clear" type="button" hidden></button>
-<details id="move"><summary id="move-title"></summary><p id="move-how"></p><button id="save" type="button"></button> <button id="load" type="button"></button><input id="file" type="file" accept=".json,application/json" hidden><p id="move-status" role="status"></p></details>
-<footer><p id="foot">Pull requests and stars come from GitHub's public API, which does not give the rest. Type your own counts: they stay in this browser. Not affiliated with GitHub.</p><nav><a href="https://github.com/EyesTechno/badgebar">GitHub</a> <a href="https://github.com/EyesTechno/badgebar/discussions">Discussions</a> <select id="lang"></select></nav></footer>
-</main>
-<script type="module" src="app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BadgeBar</title>
+    <meta name="description" content="See how close you are to your next GitHub achievement." />
+    <meta property="og:title" content="BadgeBar" />
+    <meta property="og:description" content="See how close you are to your next GitHub achievement." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://eyestechno.github.io/badgebar/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a1630'/%3E%3Crect x='6' y='9' width='20' height='5' rx='2.5' fill='%23b4f03c'/%3E%3Crect x='6' y='18' width='11' height='5' rx='2.5' fill='%23b4f03c'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff7e8, #1c1420);
+        --ink: light-dark(#2a1630, #fbeedd);
+        --soft: light-dark(#6d5872, #bda9bf);
+        --track: light-dark(#f0dfc8, #35283b);
+        --hot: light-dark(#5a9600, #b4f03c);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 760px;
+        margin: auto;
+        padding: clamp(28px, 7vw, 72px) 20px;
+      }
+      h1 {
+        font-size: clamp(40px, 9vw, 68px);
+        line-height: 1;
+        margin: 0 0 12px;
+        letter-spacing: -0.03em;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 28px 0 8px;
+      }
+      input,
+      button {
+        font: inherit;
+        height: 48px;
+        border: 2px solid var(--ink);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--ink);
+        padding: 0 14px;
+      }
+      ::placeholder {
+        color: var(--soft);
+        opacity: 1;
+      }
+      form input {
+        flex: 1 1 220px;
+      }
+      form button {
+        background: var(--ink);
+        color: var(--bg);
+        font-weight: 700;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--hot);
+        outline-offset: 2px;
+      }
+      #status {
+        min-height: 1.5em;
+        color: var(--soft);
+        margin: 0 0 12px;
+      }
+      #total {
+        font-size: 24px;
+        font-weight: 800;
+        margin: 0 0 16px;
+      }
+      #total:empty {
+        display: none;
+      }
+      #real {
+        color: var(--soft);
+        font-size: 15px;
+        margin: 0 0 8px;
+      }
+      #real a {
+        display: inline-block;
+        padding: 10px 0;
+      }
+      #options label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        margin-right: 20px;
+        cursor: pointer;
+      }
+      #options input {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--hot);
+      }
+      #demo {
+        margin-bottom: 24px;
+        cursor: pointer;
+      }
+      #copy,
+      #image {
+        height: 44px;
+        margin-bottom: 20px;
+        cursor: pointer;
+      }
+      #clear {
+        margin-top: 20px;
+        cursor: pointer;
+      }
+      #move {
+        margin-top: 24px;
+      }
+      #move p {
+        color: var(--soft);
+        margin: 0 0 12px;
+      }
+      #move button {
+        margin: 0 4px 12px 0;
+        cursor: pointer;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        padding: 18px 0;
+        border-top: 2px solid var(--track);
+      }
+      li header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0;
+      }
+      li p,
+      footer {
+        color: var(--soft);
+        margin: 0;
+        font-size: 15px;
+      }
+      li input {
+        flex: none;
+        width: 92px;
+        height: 44px;
+        text-align: center;
+      }
+      li input[type="checkbox"] {
+        width: 28px;
+        height: 28px;
+        accent-color: var(--hot);
+        cursor: pointer;
+      }
+      details {
+        margin-top: 6px;
+        font-size: 15px;
+      }
+      li details a {
+        display: inline-block;
+        padding: 10px 16px 10px 0;
+      }
+      summary {
+        width: fit-content;
+        padding: 8px 0;
+        cursor: pointer;
+      }
+      .chart {
+        display: block;
+        width: 100%;
+        max-width: 480px;
+        margin: 4px 0;
+      }
+      .chart text {
+        font-size: 12px;
+        fill: var(--soft);
+      }
+      .chart .grid {
+        stroke: var(--track);
+        stroke-width: 1;
+      }
+      .chart polyline {
+        fill: none;
+        stroke: var(--hot);
+        stroke-width: 2;
+        stroke-linejoin: round;
+      }
+      .chart rect {
+        fill: var(--hot);
+      }
+      .chart .hit {
+        fill: transparent;
+      }
+      .chart circle {
+        fill: var(--hot);
+      }
+      li .versus {
+        color: var(--ink);
+        font-weight: 700;
+      }
+      .bar.gold i {
+        background: light-dark(#c98a00, #ffcc33);
+      }
+      .medal {
+        display: inline-block;
+        position: relative;
+        width: 18px;
+        height: 18px;
+        border: 3px solid #c98a00;
+        border-radius: 50%;
+        background: #ffcc33;
+        vertical-align: -2px;
+      }
+      .medal[hidden] {
+        display: none;
+      }
+      .medal::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: 1px;
+        top: 10px;
+        width: 10px;
+        height: 12px;
+        background: #d6336c;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+      }
+      .confetti {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .confetti i {
+        position: absolute;
+        top: -20px;
+        width: 9px;
+        height: 14px;
+        animation: fall 2.4s ease-in forwards;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(110vh) rotate(720deg);
+        }
+      }
+      .count {
+        flex: none;
+        font-size: 24px;
+        font-weight: 800;
+      }
+      .bar {
+        height: 14px;
+        border-radius: 7px;
+        background: var(--track);
+        margin: 12px 0 6px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--hot);
+        border-radius: 7px;
+        transition: width 0.3s;
+      }
+      .bar.thin {
+        height: 6px;
+        margin: 4px 0 6px;
+      }
+      li .seen {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        margin-top: 8px;
+        font-size: 15px;
+      }
+      li .goal p {
+        color: var(--ink);
+      }
+      footer {
+        margin-top: 32px;
+      }
+      select {
+        font: inherit;
+        height: 44px;
+        padding: 0 10px;
+        border: 2px solid var(--ink);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      footer nav a {
+        display: inline-block;
+        padding: 12px 16px 12px 0;
+      }
+      a {
+        color: inherit;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bar i {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>BadgeBar</h1>
+      <p id="lead">Your GitHub achievements, as progress bars.</p>
+      <form id="form">
+        <input
+          id="user"
+          aria-label="GitHub username"
+          placeholder="GitHub username"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        /><input id="rival" autocomplete="off" autocapitalize="none" spellcheck="false" /><button id="go">
+          See my progress
+        </button>
+      </form>
+      <p id="status" role="status" tabindex="-1"></p>
+      <button id="copy" type="button" hidden>Copy link</button>
+      <button id="image" type="button" hidden></button>
+      <p id="total"></p>
+      <p id="real" hidden><span id="real-text"></span> <a id="real-link"></a></p>
+      <p id="options" hidden>
+        <label><input type="checkbox" id="near" /> <span id="near-text"></span></label
+        ><label><input type="checkbox" id="hide" /> <span id="hide-text"></span></label>
+      </p>
+      <section id="start" hidden>
+        <p id="intro"></p>
+        <button id="demo" type="button"></button>
+      </section>
+      <ul id="list"></ul>
+      <button id="clear" type="button" hidden></button>
+      <details id="move">
+        <summary id="move-title"></summary>
+        <p id="move-how"></p>
+        <button id="save" type="button"></button> <button id="load" type="button"></button
+        ><input id="file" type="file" accept=".json,application/json" hidden />
+        <p id="move-status" role="status"></p>
+      </details>
+      <footer>
+        <p id="foot">
+          Pull requests and stars come from GitHub's public API, which does not give the rest. Type your own counts:
+          they stay in this browser. Not affiliated with GitHub.
+        </p>
+        <nav>
+          <a href="https://github.com/EyesTechno/badgebar">GitHub</a>
+          <a href="https://github.com/EyesTechno/badgebar/discussions">Discussions</a>
+          <select id="lang"></select>
+        </nav>
+      </footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
 </html>

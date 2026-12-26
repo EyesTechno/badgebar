@@ -50,7 +50,11 @@ test("a chart starts on the first day with a count", () => {
 });
 
 test("estimates when a target is reached at the recent pace", () => {
-  const recent = [["2026-12-05", 10], ["2026-12-10", 11], ["2026-12-25", 20]];
+  const recent = [
+    ["2026-12-05", 10],
+    ["2026-12-10", 11],
+    ["2026-12-25", 20],
+  ];
   assert.equal(estimate(pointsOf(...recent), 30), "2027-01-14");
   // Only the last 30 days count.
   assert.equal(estimate(pointsOf(["2026-01-01", 0], ...recent), 30), "2027-01-14");

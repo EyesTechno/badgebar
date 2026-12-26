@@ -47,7 +47,10 @@ for (const mode of ["auto", "legacy"]) {
   test(`lists one tool that only reads (${mode})`, async (t) => {
     const { client, asked } = await start(t, { mode });
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(({ name }) => name), [TOOL]);
+    assert.deepEqual(
+      tools.map(({ name }) => name),
+      [TOOL],
+    );
     const { annotations, inputSchema } = tools[0];
     assert.deepEqual(annotations, {
       readOnlyHint: true,
@@ -204,30 +207,34 @@ test("does not start with a broken token, and does not say it", () => {
   assert.doesNotMatch(stderr + stdout, /ghp_bad/);
 });
 
-test("ends when the client closes, also in the middle of a call, and writes only messages", { timeout: 20000 }, async () => {
-  const child = spawn(process.execPath, COMMAND, { env: getDefaultEnvironment() });
-  const closed = new Promise((done) => child.on("close", done));
-  let stdout = "";
-  let stderr = "";
-  child.stdout.on("data", (part) => {
-    stdout += part;
-  });
-  child.stderr.on("data", (part) => {
-    stderr += part;
-  });
-  const send = (message) => child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
+test(
+  "ends when the client closes, also in the middle of a call, and writes only messages",
+  { timeout: 20000 },
+  async () => {
+    const child = spawn(process.execPath, COMMAND, { env: getDefaultEnvironment() });
+    const closed = new Promise((done) => child.on("close", done));
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (part) => {
+      stdout += part;
+    });
+    child.stderr.on("data", (part) => {
+      stderr += part;
+    });
+    const send = (message) => child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
 
-  const clientInfo = { name: "test", version: "1" };
-  send({ id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo } });
-  send({ method: "notifications/initialized" });
-  child.stdin.write("this is not JSON\n");
-  send({ id: 2, method: "tools/call", params: { name: TOOL, arguments: { username: "slow" } } });
-  while (!stderr.includes("ASKED")) await new Promise((done) => setTimeout(done, 50));
-  child.stdin.end();
+    const clientInfo = { name: "test", version: "1" };
+    send({ id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo } });
+    send({ method: "notifications/initialized" });
+    child.stdin.write("this is not JSON\n");
+    send({ id: 2, method: "tools/call", params: { name: TOOL, arguments: { username: "slow" } } });
+    while (!stderr.includes("ASKED")) await new Promise((done) => setTimeout(done, 50));
+    child.stdin.end();
 
-  assert.equal(await closed, 0);
-  for (const line of stdout.trim().split("\n")) assert.equal(JSON.parse(line).jsonrpc, "2.0");
-});
+    assert.equal(await closed, 0);
+    for (const line of stdout.trim().split("\n")) assert.equal(JSON.parse(line).jsonrpc, "2.0");
+  },
+);
 
 test("any other command says how to use it", () => {
   const { status, stdout, stderr } = spawnSync(process.execPath, [CLI], { encoding: "utf8" });
