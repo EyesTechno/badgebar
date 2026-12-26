@@ -4,11 +4,14 @@ import { AxeBuilder } from "@axe-core/playwright";
 
 const DAY = 24 * 60 * 60 * 1000;
 
+const LONGEST_NAME = "a-name-with-all-the-39-letters-it-can-x";
+
 // GitHub's API is faked, so the tests never touch the network or its request limit.
 const USERS = {
   octocat: { login: "octocat", prs: 20, stars: 5 },
   hubot: { login: "hubot", prs: 12, stars: 40 },
   monalisa: { login: "monalisa", prs: 420, stars: 0 },
+  [LONGEST_NAME]: { login: LONGEST_NAME, prs: 1, stars: 0 },
   newcomer: { login: "newcomer", prs: 1, stars: 0, repositories: 0 },
   github: { login: "github", type: "Organization", prs: 0, stars: 9000 },
 };
@@ -87,19 +90,21 @@ async function downloadFrom(page, button) {
   return download;
 }
 
-// The texts of the downloaded image, taken when the page draws them.
-async function imageTexts(page) {
+// The texts of the downloaded image, with the width of each one and the most it can take, noted when the page draws them.
+async function imageDrawing(page) {
   await page.evaluate(() => {
     globalThis.drawn = [];
     const { fillText } = CanvasRenderingContext2D.prototype;
-    CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
-      globalThis.drawn.push(text);
-      return fillText.call(this, text, ...rest);
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, max) {
+      globalThis.drawn.push({ text, width: this.measureText(text).width, max });
+      return fillText.call(this, text, x, y, max);
     };
   });
   await downloadFrom(page, "Download image");
   return page.evaluate(() => globalThis.drawn);
 }
+
+const imageTexts = async (page) => (await imageDrawing(page)).map(({ text }) => text);
 
 async function savedFile(page) {
   const file = await downloadFrom(page, "Save to a file");
@@ -515,6 +520,13 @@ test("says on the image the day of its numbers", async ({ page }) => {
   await page.goto("/?user=octocat");
   await expect(status(page)).toHaveText("Progress for octocat");
   expect(await imageTexts(page)).toContain("Dec 26, 2026 · eyestechno.github.io/badgebar");
+});
+
+test("writes a long name smaller on the image, without squeezing its letters", async ({ page }) => {
+  await page.goto("/?user=" + LONGEST_NAME);
+  await expect(status(page)).toHaveText("Progress for " + LONGEST_NAME);
+  const name = (await imageDrawing(page)).find(({ text }) => text === LONGEST_NAME);
+  expect(name.width).toBeLessThanOrEqual(name.max);
 });
 
 test("marks on the image only what was filled in by hand", async ({ page }) => {
