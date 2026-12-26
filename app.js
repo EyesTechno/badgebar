@@ -178,16 +178,21 @@ function updateAddress(user, rival, { isNew }) {
   else history.replaceState(null, "", link);
 }
 
+// What is wrong with the usernames in the form, or "" when both can be searched. The second one is optional.
+function problemWith(input, otherInput) {
+  if (!input.trim()) return t.empty;
+  const wrong = [input, otherInput].map((name) => name.trim()).find((name) => name && !parseUser(name));
+  return wrong ? t.invalid(wrong) : "";
+}
+
 async function search(input, otherInput = "", { isNew = true, isTyped = false } = {}) {
   const user = parseUser(input);
   const other = parseUser(otherInput);
   const id = ++lastSearch;
   reset();
-  if (!user || (otherInput.trim() && !other)) {
-    $("status").textContent = t.invalid;
-    return;
-  }
-  $("status").textContent = t.checking;
+  const problem = problemWith(input, otherInput);
+  $("status").textContent = problem || t.checking;
+  if (problem) return;
   try {
     const found = await load(user);
     const rival = other && other.toLowerCase() !== user.toLowerCase() ? await load(other) : null;
