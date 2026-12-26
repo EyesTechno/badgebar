@@ -14,6 +14,7 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const LEFT = 60;
 const RIGHT = WIDTH - LEFT;
+const LOGIN = { weight: 800, size: 60, max: 720 };
 
 // Two columns of four achievements.
 const ROWS = 4;
@@ -23,10 +24,19 @@ const ROW_HEIGHT = 100;
 const BAR_WIDTH = 510;
 const BAR_HEIGHT = 16;
 
+const fontOf = (weight, size) => `${weight} ${size}px ${FONT}`;
+
+// The size at which a text fits in a width. A canvas would squeeze its letters instead, and a long name is not readable.
+function sizeToFit(context, text, { weight, size, max }) {
+  context.font = fontOf(weight, size);
+  const { width } = context.measureText(text);
+  return width > max ? Math.floor((size * max) / width) : size;
+}
+
 // Writes a text and draws a bar, each with a single call.
 function tools(context, color) {
   const write = (text, x, y, size, { fill = color.ink, weight = 400, align = "left", max } = {}) => {
-    context.font = `${weight} ${size}px ${FONT}`;
+    context.font = fontOf(weight, size);
     context.fillStyle = fill;
     context.textAlign = align;
     context.fillText(text, x, y, max);
@@ -80,7 +90,8 @@ export function drawCard(view, { dark }) {
 
   context.fillStyle = color.bg;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  write(view.login, LEFT, 100, 60, { weight: 800, max: 720 });
+  const loginSize = sizeToFit(context, view.login, LOGIN);
+  write(view.login, LEFT, 100, loginSize, LOGIN);
   const { unlocked, unknown } = summary(view);
   write(t.total(unlocked, ACHIEVEMENTS.length), RIGHT, 88, 32, { weight: 700, align: "right", max: 330 });
   if (unknown) write(t.missingCounts(unknown), RIGHT, 120, 20, { ...soft, align: "right", max: 330 });
