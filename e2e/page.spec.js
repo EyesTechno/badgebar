@@ -34,7 +34,7 @@ test("shows the progress of a typed user and links to it", async ({ page }) => {
   await page.getByLabel("GitHub username").fill("@octocat");
   await page.getByRole("button", { name: "See my progress" }).click();
   await expect(page.locator("#status")).toHaveText("Progress for octocat");
-  await expect(item(page, "Pull Shark")).toContainText("Bronze unlocked. 15%, 108 to go for silver");
+  await expect(item(page, "Pull Shark")).toContainText("Bronze unlocked. 15%, at most 108 to go for silver");
   await expect(page).toHaveURL(/\?user=octocat$/);
 });
 
@@ -43,6 +43,19 @@ test("keeps the keyboard in place when the demo button goes away", async ({ page
   await page.getByRole("button", { name: "Try it with octocat" }).press("Enter");
   await expect(page.locator("#status")).toHaveText("Progress for octocat");
   await expect(page.locator("#status")).toBeFocused();
+});
+
+test("says that the public counts can be lower than the real badges", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#real")).toBeHidden();
+  await page.goto("/?user=octocat");
+  await expect(page.locator("#real")).toContainText("the real badge can be higher");
+  await expect(page.getByRole("link", { name: "See the badges on octocat's GitHub profile" })).toHaveAttribute("href", "https://github.com/octocat");
+  await expect(item(page, "Starstruck")).toContainText("at most 11 to go");
+  await expect(item(page, "Galaxy Brain")).not.toContainText("at most");
+  await page.goto("/?user=nobody");
+  await expect(page.locator("#status")).toHaveText("That user does not exist.");
+  await expect(page.locator("#real")).toBeHidden();
 });
 
 test("compares two users from a link", async ({ page }) => {
@@ -198,9 +211,9 @@ test("shows the progress towards a chosen goal and remembers it", async ({ page 
   await page.goto("/?user=octocat");
   await item(page, "Pull Shark").locator("summary", { hasText: "Goal" }).click();
   await page.getByRole("combobox", { name: "Goal for Pull Shark" }).selectOption("Gold (1,024)");
-  await expect(item(page, "Pull Shark")).toContainText("Goal: 1%, 1,004 to go for gold");
+  await expect(item(page, "Pull Shark")).toContainText("Goal: 1%, at most 1,004 to go for gold");
   await page.reload();
-  await expect(item(page, "Pull Shark")).toContainText("Goal: 1%, 1,004 to go for gold");
+  await expect(item(page, "Pull Shark")).toContainText("Goal: 1%, at most 1,004 to go for gold");
   await item(page, "Galaxy Brain").locator("summary", { hasText: "Goal" }).click();
   await page.getByRole("combobox", { name: "Goal for Galaxy Brain" }).selectOption("Bronze (8)");
   await page.getByLabel("Galaxy Brain count").fill("8");

@@ -25,10 +25,11 @@ export function drawCard({ login, amount, summary, dark }) {
     if (p.level) write(many ? t.tiers[TIERS[p.level - 1]] : t.unlocked, x + 510, y, 24, { weight: 700, align: "right", max: 150 });
     bar(x, y + 14, 510, color.track);
     if (p.percent) bar(x, y + 14, Math.max(16, 5.1 * p.percent), many && p.next === null ? color.gold : color.bar);
-    const left = many ? (p.next === null ? n.toLocaleString(lang) : t.left(p.percent, p.left, t.tiers[TIERS[p.level]].toLowerCase())) : p.next === null ? "" : t.left(p.percent, p.left, "");
+    const left = many ? (p.next === null ? n.toLocaleString(lang) : t.left(p.percent, p.left, t.tiers[TIERS[p.level]].toLowerCase(), a.auto)) : p.next === null ? "" : t.left(p.percent, p.left, "");
     write(left, x, y + 56, 20, { fill: color.soft, max: 510 });
   });
-  write("* " + t.typed, 60, 594, 20, { fill: color.soft, max: 600 });
-  write("eyestechno.github.io/badgebar", 1140, 594, 20, { fill: color.soft, align: "right", max: 440 });
+  write(ACHIEVEMENTS.filter((a) => a.auto).map((a) => a.name).join(", ") + ": " + t.lower, 60, 574, 20, { fill: color.soft, max: 1080 });
+  write("* " + t.typed, 60, 602, 20, { fill: color.soft, max: 600 });
+  write("eyestechno.github.io/badgebar", 1140, 602, 20, { fill: color.soft, align: "right", max: 440 });
   return canvas;
 }

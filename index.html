@@ -25,6 +25,8 @@ form button { background: var(--ink); color: var(--bg); font-weight: 700; cursor
 #status { min-height: 1.5em; color: var(--soft); margin: 0 0 12px; }
 #total { font-size: 24px; font-weight: 800; margin: 0 0 16px; }
 #total:empty { display: none; }
+#real { color: var(--soft); font-size: 15px; margin: 0 0 8px; }
+#real a { display: inline-block; padding: 10px 0; }
 #options label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: 20px; cursor: pointer; }
 #options input { width: 22px; height: 22px; accent-color: var(--hot); }
 #demo { margin-bottom: 24px; cursor: pointer; }
@@ -78,6 +80,7 @@ a { color: inherit; }
 <button id="copy" type="button" hidden>Copy link</button>
 <button id="image" type="button" hidden></button>
 <p id="total"></p>
+<p id="real" hidden><span id="real-text"></span> <a id="real-link"></a></p>
 <p id="options" hidden><label><input type="checkbox" id="near"> <span id="near-text"></span></label><label><input type="checkbox" id="hide"> <span id="hide-text"></span></label></p>
 <section id="start" hidden><p id="intro"></p><button id="demo" type="button"></button></section>
 <ul id="list"></ul>
