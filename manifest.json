@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "badgebar",
+  "display_name": "badgebar",
+  "version": "0.2.0",
+  "description": "Shows how far a GitHub user is from profile achievements such as Pull Shark and Starstruck",
+  "long_description": "For a username, it says the tier of each achievement, what is left for the next one and where each number comes from. GitHub's API only gives the counts of Pull Shark and Starstruck: the other six need the count or the tier that you see. It only reads, and only asks api.github.com.",
+  "author": {
+    "name": "EyesTechno",
+    "url": "https://github.com/EyesTechno"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EyesTechno/badgebar.git"
+  },
+  "homepage": "https://eyestechno.github.io/badgebar/",
+  "documentation": "https://github.com/EyesTechno/badgebar#mcp-server",
+  "support": "https://github.com/EyesTechno/badgebar/issues",
+  "license": "MIT",
+  "privacy_policies": ["https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"],
+  "server": {
+    "type": "node",
+    "entry_point": "cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/cli.js", "mcp"],
+      "env": {
+        "BADGEBAR_TOKEN": "${user_config.token}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "achievement_progress",
+      "description": "Says the tier of each achievement of a GitHub user and what is left for the next one"
+    }
+  ],
+  "user_config": {
+    "token": {
+      "type": "string",
+      "title": "GitHub token",
+      "description": "Optional, for a higher request limit. Use one without any permission",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=22"
+    }
+  }
+}
