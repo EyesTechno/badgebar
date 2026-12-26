@@ -31,9 +31,30 @@ To share it, copy the link or download an image. The link only shows what GitHub
 - GitHub limits how many checks you can make without logging in, so answers are kept for 10 minutes in the same tab.
 - GitHub does not publish the tier thresholds. The ones used here are observed by the community.
 
+## MCP server
+
+The same numbers, for any MCP client. It needs [Node.js](https://nodejs.org) 22 or later, and there is nothing to install before:
+
+```json
+{
+  "mcpServers": {
+    "badgebar": {
+      "command": "npx",
+      "args": ["-y", "github:EyesTechno/badgebar", "mcp"]
+    }
+  }
+}
+```
+
+It has one tool, `achievement_progress`: for a username, the tier of each achievement, what is left for the next one and where each number comes from. It also takes the tiers you see on the profile and the counts that only you know. Without them, those achievements are unknown, not zero.
+
+- What the page cannot see, it cannot see either. It says that the real badge can be higher, and that the tiers are observed by the community.
+- It only asks `api.github.com`, only reads, and saves nothing.
+- GitHub limits the requests without a token: a check uses one of 60 per hour and two of 10 searches per minute. At the limit, it says when to try again. To have more, put a token without any permission in the variable `BADGEBAR_TOKEN`: one that can read private repositories would count them too. It reads no other token, and never shows it.
+
 ## Run it locally
 
-There is nothing to install or build. Serve the folder and open it:
+The page has nothing to install or build. Serve the folder and open it:
 
 ```bash
 python3 -m http.server
@@ -42,6 +63,7 @@ python3 -m http.server
 Run the tests with Node.js 22 or later:
 
 ```bash
+npm install
 npm test
 ```
 

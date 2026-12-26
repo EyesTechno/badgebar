@@ -6,8 +6,8 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 
 1. Fork the repository and clone your fork.
 2. Serve the folder with `python3 -m http.server` and open http://localhost:8000.
-3. Run `npm test` with Node.js 22 or later.
-4. To test the page in a browser, run `npm install`, `npx playwright install` and `npm run test:page`.
+3. Run `npm install` once, then `npm test`, with Node.js 22 or later.
+4. To test the page in a browser, run `npx playwright install` and `npm run test:page`.
 
 ## Where things are
 
@@ -21,7 +21,9 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 | `history.js`, `chart.js` | The daily snapshots and the chart that shows them |
 | `timeline.js` | Groups merged pull requests by day, week, month or year |
 | `image.js` | The picture to download |
-| `github.js` | The calls to GitHub's API |
+| `account.js` | What is asked to GitHub about someone, for the page and the MCP server |
+| `github.js` | The calls of the page to GitHub's API |
+| `mcp.js`, `cli.js` | The MCP server and the command that starts it |
 | `storage.js` | What the browser keeps |
 | `dom.js` | Small helpers to build the page |
 | `e2e/` | Browser tests, with GitHub's API faked |
