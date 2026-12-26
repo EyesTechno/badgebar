@@ -341,6 +341,26 @@ test("explains that organizations have no achievements", async ({ page }) => {
   }
 });
 
+test("says a time to retry when GitHub will answer again", async ({ page }) => {
+  // Half past a minute: that minute is too early, the next one is not.
+  const reset = Math.floor(Date.now() / 6e4) * 60 + 150, cors = { "access-control-allow-origin": "*", "access-control-expose-headers": "X-RateLimit-Reset, X-RateLimit-Remaining, Retry-After" };
+  let headers = { "x-ratelimit-reset": String(reset), "x-ratelimit-remaining": "0" };
+  await page.route("https://api.github.com/**", (route) => route.fulfill({ status: 403, headers: { ...cors, ...headers }, json: {} }));
+  const clock = (seconds) => page.evaluate((ms) => new Date(ms).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" }), seconds * 1000);
+  await page.goto("/?user=octocat");
+  await expect(page.locator("#status")).toHaveText(`GitHub's request limit was reached. Try again at ${await clock(reset + 30)}.`);
+  // Too many requests at once: requests are left, and the reset of the hour says nothing about when to retry.
+  headers = { "x-ratelimit-reset": String(reset + 3000), "x-ratelimit-remaining": "40" };
+  await page.reload();
+  await expect(page.locator("#status")).toHaveText("GitHub's request limit was reached. Try again later.");
+  headers["retry-after"] = "600";
+  const before = Date.now() / 1000;
+  await page.reload();
+  await expect(page.locator("#status")).toContainText("Try again at");
+  const minutes = [before, Date.now() / 1000].map((s) => Math.ceil((s + 600) / 60) * 60);
+  expect(await Promise.all(minutes.map(clock))).toContain((await page.locator("#status").textContent()).match(/at (.*)\.$/)[1]);
+});
+
 test("changes the language and remembers it", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Language").selectOption("es");
