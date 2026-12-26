@@ -10,8 +10,10 @@ async function api(path, slim = (data) => data) {
   const r = await fetch("https://api.github.com/" + path, { headers: { Accept: "application/vnd.github+json" } }).catch(() => { throw new Error(t.offline); });
   if (r.status === 404) throw new Error(t.missing);
   if (r.status === 403 || r.status === 429) {
-    const reset = Number(r.headers.get("x-ratelimit-reset")) * 1000;
-    throw new Error(t.limit(reset ? new Date(reset).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : ""));
+    const wait = Number(r.headers.get("retry-after")) * 1000;
+    // The reset time only counts when no requests are left. Rounded up, because the page shows no seconds.
+    const reset = wait ? Date.now() + wait : r.headers.get("x-ratelimit-remaining") === "0" ? Number(r.headers.get("x-ratelimit-reset")) * 1000 : 0;
+    throw new Error(t.limit(reset ? new Date(Math.ceil(reset / 6e4) * 6e4).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : ""));
   }
   if (!r.ok) throw new Error(t.failed);
   const data = slim(await r.json());
