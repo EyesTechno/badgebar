@@ -1,24 +1,59 @@
 import { reader } from "./account.js";
 import { lang, t } from "./i18n.js";
 
+const KEPT = 10 * 60 * 1000;
+const MINUTE = 60 * 1000;
+
 // Answers are kept for 10 minutes in this tab, to save requests from GitHub's limit.
+function readKept(key) {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(key));
+    return kept && Date.now() - kept.at < KEPT ? kept : null;
+  } catch {
+    return null; // Blocked storage
+  }
+}
+
+function keep(key, data) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data }));
+  } catch {
+    // Blocked or full storage: the next time it is asked again.
+  }
+}
+
+// When GitHub will answer again, or 0 if it does not say.
+function retryTime(headers) {
+  const wait = Number(headers.get("retry-after")) * 1000;
+  if (wait) return Date.now() + wait;
+  // The reset time only counts when no requests are left.
+  if (headers.get("x-ratelimit-remaining") !== "0") return 0;
+  return Number(headers.get("x-ratelimit-reset")) * 1000;
+}
+
+function limitText(headers) {
+  const time = retryTime(headers);
+  if (!time) return t.limit("");
+  // Rounded up, because the page shows no seconds.
+  const minute = new Date(Math.ceil(time / MINUTE) * MINUTE);
+  return t.limit(minute.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }));
+}
+
 async function api(path, slim = (data) => data) {
   const key = "badgebar-api:" + path;
-  try {
-    const hit = JSON.parse(sessionStorage.getItem(key));
-    if (hit && Date.now() - hit.at < 600000) return hit.data;
-  } catch { /* blocked storage */ }
-  const r = await fetch("https://api.github.com/" + path, { headers: { Accept: "application/vnd.github+json" } }).catch(() => { throw new Error(t.offline); });
-  if (r.status === 404) throw new Error(t.missing);
-  if (r.status === 403 || r.status === 429) {
-    const wait = Number(r.headers.get("retry-after")) * 1000;
-    // The reset time only counts when no requests are left. Rounded up, because the page shows no seconds.
-    const reset = wait ? Date.now() + wait : r.headers.get("x-ratelimit-remaining") === "0" ? Number(r.headers.get("x-ratelimit-reset")) * 1000 : 0;
-    throw new Error(t.limit(reset ? new Date(Math.ceil(reset / 6e4) * 6e4).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : ""));
-  }
-  if (!r.ok) throw new Error(t.failed);
-  const data = slim(await r.json());
-  try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch { /* blocked storage */ }
+  const kept = readKept(key);
+  if (kept) return kept.data;
+
+  const headers = { Accept: "application/vnd.github+json" };
+  const response = await fetch("https://api.github.com/" + path, { headers }).catch(() => {
+    throw new Error(t.offline);
+  });
+  if (response.status === 404) throw new Error(t.missing);
+  if (response.status === 403 || response.status === 429) throw new Error(limitText(response.headers));
+  if (!response.ok) throw new Error(t.failed);
+
+  const data = slim(await response.json());
+  keep(key, data);
   return data;
 }
 

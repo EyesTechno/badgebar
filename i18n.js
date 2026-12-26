@@ -354,8 +354,20 @@ const pt = {
 };
 
 export const TEXTS = { en, es, fr, it, pt };
-export const pick = (languages) => languages.map((l) => l.slice(0, 2).toLowerCase()).find((l) => l in TEXTS) || "en";
+
+export function pickLanguage(languages) {
+  const codes = languages.map((language) => language.slice(0, 2).toLowerCase());
+  return codes.find((code) => code in TEXTS) || "en";
+}
+
 // A language chosen on the page wins over the browser's.
-const chosen = () => { try { return [localStorage.getItem("badgebar-lang") || ""]; } catch { return []; } };
-export const lang = pick([...chosen(), ...(globalThis.navigator?.languages || [])]);
+function chosenLanguage() {
+  try {
+    return localStorage.getItem("badgebar-lang") || "";
+  } catch {
+    return ""; // Blocked storage, or no browser at all
+  }
+}
+
+export const lang = pickLanguage([chosenLanguage(), ...(globalThis.navigator?.languages || [])]);
 export const t = TEXTS[lang];

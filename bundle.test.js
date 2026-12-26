@@ -6,44 +6,86 @@ import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/client/stdio";
 
-const read = (file, folder = import.meta.dirname) => JSON.parse(readFileSync(join(folder, file)));
-const folder = process.env.BUNDLE || import.meta.dirname, manifest = read("manifest.json", folder), REPO = "https://github.com/EyesTechno/badgebar";
+const REPOSITORY = "https://github.com/EyesTechno/badgebar";
+const root = import.meta.dirname;
+const folder = process.env.BUNDLE || root;
+const readJson = (...path) => JSON.parse(readFileSync(join(...path)));
+const manifest = readJson(folder, "manifest.json");
 
 test("the files of a release agree", () => {
-  const { name, version, license, engines } = read("package.json"), lock = read("package-lock.json"), server = read("server.json"), [bundle, ...rest] = server.packages;
-  assert.deepEqual([lock.version, lock.packages[""].version, manifest.version, server.version, bundle.version], Array(5).fill(version));
-  assert.deepEqual([manifest.name, manifest.license, manifest.compatibility.runtimes.node], [name, license, engines.node]);
+  const { name, version, license, engines } = readJson(root, "package.json");
+  const lock = readJson(root, "package-lock.json");
+  const server = readJson(root, "server.json");
+  assert.equal(server.packages.length, 1);
+  const [bundle] = server.packages;
+
+  const versions = [lock.version, lock.packages[""].version, manifest.version, server.version, bundle.version];
+  assert.deepEqual(versions, Array(5).fill(version));
+  assert.equal(manifest.name, name);
+  assert.equal(manifest.license, license);
+  assert.equal(manifest.compatibility.runtimes.node, engines.node);
+
   // The registry tells capital letters apart, and takes 100 characters at most.
-  assert.deepEqual([server.name, server.description, server.repository.url, rest.length], [`io.github.EyesTechno/${name}`, manifest.description, REPO, 0]);
+  assert.equal(server.name, `io.github.EyesTechno/${name}`);
+  assert.equal(server.description, manifest.description);
   assert.ok(server.description.length <= 100);
-  assert.equal(bundle.identifier, `${REPO}/releases/download/v${version}/${name}.mcpb`);
-  assert.deepEqual(bundle.environmentVariables.map((one) => [one.name, one.isRequired, one.isSecret]), Object.keys(manifest.server.mcp_config.env).map((one) => [one, false, true]));
+  assert.equal(server.repository.url, REPOSITORY);
+  assert.equal(bundle.identifier, `${REPOSITORY}/releases/download/v${version}/${name}.mcpb`);
+
+  const variables = bundle.environmentVariables;
+  assert.deepEqual(variables.map(({ name }) => name), Object.keys(manifest.server.mcp_config.env));
+  assert.ok(variables.every(({ isRequired, isSecret }) => isRequired === false && isSecret === true));
 });
 
+// The command of the manifest, with its ${...} filled in as a client does. "settings" are what the person wrote.
+function filledCommand(settings) {
+  const values = { __dirname: folder };
+  for (const [key, { default: usual }] of Object.entries(manifest.user_config)) {
+    values[`user_config.${key}`] = settings[key] ?? usual;
+  }
+  const fill = (text) =>
+    text.replace(/\$\{([^}]+)\}/g, (all, key) => {
+      assert.notEqual(values[key], undefined, `${all} has no value`);
+      return values[key];
+    });
+  const { command, args, env } = manifest.server.mcp_config;
+  const filledEnv = Object.fromEntries(Object.entries(env).map(([key, value]) => [key, fill(value)]));
+  return { command, args: args.map(fill), env: filledEnv };
+}
+
 // Starts the server as a client that installs the bundle does. Only the network is not real.
-async function start(t, given = {}) {
-  const values = { __dirname: folder }, { command, args, env } = manifest.server.mcp_config;
-  for (const [key, { default: value }] of Object.entries(manifest.user_config)) values[`user_config.${key}`] = given[key] ?? value;
-  const fill = (text) => text.replace(/\$\{([^}]+)\}/g, (all, key) => { assert.notEqual(values[key], undefined, `${all} has no value`); return values[key]; });
+async function start(t, settings) {
+  const { command, args, env } = filledCommand(settings);
+  const fakeNetwork = `--import=${new URL("./fake-github.js", import.meta.url).href}`;
   const transport = new StdioClientTransport({
-    command, args: args.map(fill), stderr: "pipe",
-    env: { ...getDefaultEnvironment(), ...Object.fromEntries(Object.entries(env).map(([key, value]) => [key, fill(value)])), NODE_OPTIONS: `--import=${new URL("./fake-github.js", import.meta.url).href}` },
+    command,
+    args,
+    env: { ...getDefaultEnvironment(), ...env, NODE_OPTIONS: fakeNetwork },
+    stderr: "pipe",
   });
   let said = "";
-  transport.stderr.on("data", (part) => { said += part; });
+  transport.stderr.on("data", (part) => {
+    said += part;
+  });
   const client = new Client({ name: "test", version: "1.0.0" });
   await client.connect(transport);
   t.after(() => client.close());
-  return { client, tokens: () => Array.from(said.matchAll(/^ASKED (.*)$/gm), ([, one]) => JSON.parse(one).token) };
+  const sentTokens = () => Array.from(said.matchAll(/^ASKED (.*)$/gm), ([, json]) => JSON.parse(json).token);
+  return { client, sentTokens };
 }
 
 test("the server starts as the manifest says, with a token or without", async (t) => {
-  for (const [given, sent] of [[{}, false], [{ token: "ghp_mine" }, true]]) {
-    const { client, tokens } = await start(t, given), { tools } = await client.listTools();
+  const cases = [
+    { settings: {}, hasToken: false },
+    { settings: { token: "ghp_mine" }, hasToken: true },
+  ];
+  for (const { settings, hasToken } of cases) {
+    const { client, sentTokens } = await start(t, settings);
+    const { tools } = await client.listTools();
     assert.equal(client.getServerVersion().version, manifest.version);
-    assert.deepEqual(tools.map((tool) => tool.name), manifest.tools.map((tool) => tool.name));
+    assert.deepEqual(tools.map(({ name }) => name), manifest.tools.map(({ name }) => name));
     const result = await client.callTool({ name: "achievement_progress", arguments: { username: "octocat" } });
     assert.equal(result.structuredContent.summary, "1 of 8 unlocked, 6 unknown");
-    assert.deepEqual(tokens(), [sent, sent, sent]);
+    assert.deepEqual(sentTokens(), [hasToken, hasToken, hasToken]);
   }
 });

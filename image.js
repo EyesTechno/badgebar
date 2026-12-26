@@ -1,5 +1,6 @@
-import { lang, t } from "./i18n.js";
-import { ACHIEVEMENTS, TIERS, progress } from "./progress.js";
+import { showNumber, tierInText, tierName } from "./format.js";
+import { t } from "./i18n.js";
+import { ACHIEVEMENTS, hasTiers, known, progress, summary } from "./progress.js";
 
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const COLORS = {
@@ -7,33 +8,91 @@ const COLORS = {
   dark: { bg: "#1c1420", ink: "#fbeedd", soft: "#bda9bf", track: "#35283b", bar: "#b4f03c", gold: "#ffcc33" },
 };
 
-// Draws the progress as a 1200 x 630 picture, the size social networks show whole.
-export function drawCard({ login, known, dark }) {
-  const color = COLORS[dark ? "dark" : "light"], canvas = document.createElement("canvas"), c = canvas.getContext("2d");
-  canvas.width = 1200; canvas.height = 630;
+// The size that social networks show whole.
+const WIDTH = 1200;
+const HEIGHT = 630;
+const LEFT = 60;
+const RIGHT = WIDTH - LEFT;
+
+// Two columns of four achievements.
+const ROWS = 4;
+const SECOND_COLUMN = 630;
+const FIRST_ROW = 176;
+const ROW_HEIGHT = 100;
+const BAR_WIDTH = 510;
+const BAR_HEIGHT = 16;
+
+// Writes a text and draws a bar, each with a single call.
+function tools(context, color) {
   const write = (text, x, y, size, { fill = color.ink, weight = 400, align = "left", max } = {}) => {
-    c.font = `${weight} ${size}px ${FONT}`; c.fillStyle = fill; c.textAlign = align;
-    c.fillText(text, x, y, max);
+    context.font = `${weight} ${size}px ${FONT}`;
+    context.fillStyle = fill;
+    context.textAlign = align;
+    context.fillText(text, x, y, max);
   };
-  const bar = (x, y, width, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, width, 16, 8); c.fill(); };
-  c.fillStyle = color.bg; c.fillRect(0, 0, 1200, 630);
-  write(login, 60, 100, 60, { weight: 800, max: 720 });
-  const all = ACHIEVEMENTS.map(known), amounts = all.map(({ n }) => n), blank = amounts.filter((n) => n === undefined).length;
-  write(t.total(ACHIEVEMENTS.filter((a, i) => amounts[i] >= a.tiers[0]).length, ACHIEVEMENTS.length), 1140, 88, 32, { weight: 700, align: "right", max: 330 });
-  if (blank) write(t.missingCounts(blank), 1140, 120, 20, { fill: color.soft, align: "right", max: 330 });
-  ACHIEVEMENTS.forEach((a, i) => {
-    const x = i < 4 ? 60 : 630, y = 176 + (i % 4) * 100, { n, floor } = all[i], p = progress(a.tiers, n), many = a.tiers.length > 1;
-    write(a.name + (a.auto && !floor ? "" : " *"), x, y, 26, { weight: 700, max: 350 });
-    if (p.level) write(many ? t.tiers[TIERS[p.level - 1]] : t.unlocked, x + 510, y, 24, { weight: 700, align: "right", max: 150 });
-    bar(x, y + 14, 510, color.track);
-    if (n === undefined) { write(t.blank, x, y + 56, 20, { fill: color.soft, max: 510 }); return; }
-    if (p.percent) bar(x, y + 14, Math.max(16, 5.1 * p.percent), many && p.next === null ? color.gold : color.bar);
-    const left = many ? (p.next === null ? (floor ? t.all : n.toLocaleString(lang)) : t.left(p.percent, p.left, t.tiers[TIERS[p.level]].toLowerCase(), a.auto || floor)) : p.next === null ? "" : t.left(p.percent, p.left, "");
-    write(left, x, y + 56, 20, { fill: color.soft, max: 510 });
+  const bar = (x, y, width, paint) => {
+    context.fillStyle = paint;
+    context.beginPath();
+    context.roundRect(x, y, width, BAR_HEIGHT, BAR_HEIGHT / 2);
+    context.fill();
+  };
+  return { write, bar };
+}
+
+// What goes under a bar.
+function rest(achievement, { count, isFloor, isAtMost }) {
+  const { level, next, left, percent } = progress(achievement.tiers, count);
+  if (!hasTiers(achievement)) return next === null ? "" : t.left(percent, left, "");
+  if (next !== null) return t.left(percent, left, tierInText(level), isAtMost);
+  return isFloor ? t.all : showNumber(count);
+}
+
+function drawAchievement(achievement, now, { x, y }, color, { write, bar }) {
+  const { count, isFloor } = now;
+  const { level, next, percent } = progress(achievement.tiers, count);
+  const isPublic = achievement.auto && !isFloor;
+  write(achievement.name + (isPublic ? "" : " *"), x, y, 26, { weight: 700, max: 350 });
+  if (level) {
+    const tier = hasTiers(achievement) ? tierName(level - 1) : t.unlocked;
+    write(tier, x + BAR_WIDTH, y, 24, { weight: 700, align: "right", max: 150 });
+  }
+  bar(x, y + 14, BAR_WIDTH, color.track);
+  const isGold = hasTiers(achievement) && next === null;
+  // At least as wide as its round ends.
+  const width = Math.max(BAR_HEIGHT, (BAR_WIDTH / 100) * percent);
+  if (percent) bar(x, y + 14, width, isGold ? color.gold : color.bar);
+  const text = count === undefined ? t.blank : rest(achievement, now);
+  write(text, x, y + 56, 20, { fill: color.soft, max: BAR_WIDTH });
+}
+
+// Draws the progress as a picture.
+export function drawCard(view, { dark }) {
+  const color = dark ? COLORS.dark : COLORS.light;
+  const canvas = document.createElement("canvas");
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const context = canvas.getContext("2d");
+  const { write, bar } = tools(context, color);
+  const soft = { fill: color.soft };
+
+  context.fillStyle = color.bg;
+  context.fillRect(0, 0, WIDTH, HEIGHT);
+  write(view.login, LEFT, 100, 60, { weight: 800, max: 720 });
+  const { unlocked, unknown } = summary(view);
+  write(t.total(unlocked, ACHIEVEMENTS.length), RIGHT, 88, 32, { weight: 700, align: "right", max: 330 });
+  if (unknown) write(t.missingCounts(unknown), RIGHT, 120, 20, { ...soft, align: "right", max: 330 });
+
+  ACHIEVEMENTS.forEach((achievement, i) => {
+    const place = { x: i < ROWS ? LEFT : SECOND_COLUMN, y: FIRST_ROW + (i % ROWS) * ROW_HEIGHT };
+    drawAchievement(achievement, known(achievement, view), place, color, { write, bar });
   });
-  const open = ACHIEVEMENTS.filter((a, i) => a.auto && !all[i].floor);
-  if (open.length) write(open.map((a) => a.name).join(", ") + ": " + t.lower, 60, 574, 20, { fill: color.soft, max: 1080 });
-  write("* " + t.typed, 60, 602, 20, { fill: color.soft, max: 600 });
-  write("eyestechno.github.io/badgebar", 1140, 602, 20, { fill: color.soft, align: "right", max: 440 });
+
+  const lowered = ACHIEVEMENTS.filter((achievement) => achievement.auto && !known(achievement, view).isFloor);
+  if (lowered.length) {
+    const names = lowered.map(({ name }) => name).join(", ");
+    write(`${names}: ${t.lower}`, LEFT, 574, 20, { ...soft, max: 1080 });
+  }
+  write("* " + t.typed, LEFT, 602, 20, { ...soft, max: 600 });
+  write("eyestechno.github.io/badgebar", RIGHT, 602, 20, { ...soft, align: "right", max: 440 });
   return canvas;
 }

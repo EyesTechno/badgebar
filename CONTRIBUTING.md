@@ -14,10 +14,11 @@ Thanks for helping. Small changes are welcome, and the page needs no build.
 | File | What it holds |
 | --- | --- |
 | `progress.js` | Achievements, tiers and the progress maths |
-| `counts.js` | Checks for the typed counts and the file that moves them |
+| `counts.js` | Checks for the typed counts, and the content of the file that moves them |
 | `i18n.js` | Texts and tips in each language |
 | `index.html` | The page and its styles |
-| `app.js` | What the page does |
+| `app.js` | What the page does: the search, the buttons and what is known of the user |
+| `row.js` | The row of an achievement, with everything that can be typed or opened in it |
 | `history.js`, `chart.js` | The daily snapshots and the chart that shows them |
 | `timeline.js` | Groups merged pull requests by day, week, month or year |
 | `image.js` | The picture to download |

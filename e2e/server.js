@@ -3,13 +3,19 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 
-const root = join(import.meta.dirname, "..");
-const types = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+const ROOT = join(import.meta.dirname, "..");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
 
-createServer(async (request, response) => {
+async function serve(request, response) {
   const path = normalize(new URL(request.url, "http://localhost").pathname);
+  const file = join(ROOT, path === "/" ? "index.html" : path);
+  const type = TYPES[extname(file)] || "text/plain";
   try {
-    const file = join(root, path === "/" ? "index.html" : path), body = await readFile(file);
-    response.writeHead(200, { "Content-Type": types[extname(file)] || "text/plain", "Cache-Control": "no-store" }).end(body);
-  } catch { response.writeHead(404).end(); }
-}).listen(8123, "localhost");
+    const body = await readFile(file);
+    response.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" }).end(body);
+  } catch {
+    response.writeHead(404).end();
+  }
+}
+
+createServer(serve).listen(8123, "localhost");
