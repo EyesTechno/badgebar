@@ -127,6 +127,17 @@ test("shows the progress of a typed user and links to it", async ({ page }) => {
   await expect(page).toHaveURL(/\?user=octocat$/);
 });
 
+test("shows the bars in high contrast", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/?user=octocat");
+  const bar = item(page, "Pull Shark").getByRole("progressbar", { name: "Pull Shark", exact: true });
+  await expect(bar).toBeVisible();
+  const [track, fill] = await bar.evaluate((track) =>
+    [track, track.firstElementChild].map((part) => getComputedStyle(part).backgroundColor),
+  );
+  expect(fill).not.toBe(track);
+});
+
 test("keeps the keyboard in place when the demo button goes away", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Try it with octocat" }).press("Enter");
