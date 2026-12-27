@@ -50,60 +50,80 @@ function createCache() {
   };
 }
 
-// Returns a function that gives an "api" for each call, which ends when the call is cancelled.
-// After a limit nothing is asked until it ends.
-export function github(token = "") {
-  // The text of the error of a bad header would have the token in it.
-  if (!isPrintable(token)) {
-    throw new Error(`${TOKEN} is not a token: it has spaces or other characters that no token has.`);
-  }
-  const headers = { Accept: "application/vnd.github+json", "User-Agent": "badgebar" };
-  if (token) headers.Authorization = `Bearer ${token}`;
+// The search has its own limit, apart from the rest.
+const partOf = (path) => (path.startsWith("search/") ? "search" : "core");
 
-  const cache = createCache();
-  // The search has its own limit, apart from the rest.
+// After a limit nothing is asked until it ends.
+function createLimits(advice) {
   const limitedUntil = { search: 0, core: 0 };
 
   function limitError(part) {
     const time = new Date(limitedUntil[part]).toISOString();
     const seconds = Math.ceil((limitedUntil[part] - Date.now()) / 1000);
-    const advice = token ? "" : ` Whoever runs this server can set ${TOKEN} to have a higher limit.`;
     return new Error(`${t.limit(time)} That is in ${seconds} seconds, and asking before does not help.${advice}`);
   }
 
-  async function ask(path, signal) {
-    try {
-      const response = await fetch("https://api.github.com/" + path, {
-        headers,
-        signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]),
-      });
-      return { response, text: await readText(response) };
-    } catch {
-      throw new Error(signal.aborted ? "The call was cancelled." : t.offline);
-    }
-  }
-
-  function check({ status, ok, headers }, text, { path, part }) {
-    if (status === 404) throw new Error(t.missing(userIn(path)));
-    if (status === 401) {
-      throw new Error(`GitHub did not accept the token in ${TOKEN}. Change it, or take it out to ask without one.`);
-    }
-    if (status === 403 || status === 429) {
+  return {
+    check(part) {
+      if (Date.now() < limitedUntil[part]) throw limitError(part);
+    },
+    // Remembers the limit that an answer tells, and fails with it.
+    reach(part, headers) {
       limitedUntil[part] = retryTime(headers);
       throw limitError(part);
-    }
-    if (!ok || text.length > MOST_CHARACTERS) throw new Error(t.failed);
+    },
+  };
+}
+
+// The text of the error of a bad header would have the token in it.
+function checkToken(token) {
+  if (!isPrintable(token)) {
+    throw new Error(`${TOKEN} is not a token: it has spaces or other characters that no token has.`);
   }
+}
+
+function headersWith(token) {
+  const headers = { Accept: "application/vnd.github+json", "User-Agent": "badgebar" };
+  return token ? { ...headers, Authorization: `Bearer ${token}` } : headers;
+}
+
+async function ask(path, headers, signal) {
+  try {
+    const response = await fetch("https://api.github.com/" + path, {
+      headers,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]),
+    });
+    return { response, text: await readText(response) };
+  } catch {
+    throw new Error(signal.aborted ? "The call was cancelled." : t.offline);
+  }
+}
+
+function checkAnswer({ response, text }, path, limits) {
+  const { status, ok, headers } = response;
+  if (status === 404) throw new Error(t.missing(userIn(path)));
+  if (status === 401) {
+    throw new Error(`GitHub did not accept the token in ${TOKEN}. Change it, or take it out to ask without one.`);
+  }
+  if (status === 403 || status === 429) limits.reach(partOf(path), headers);
+  if (!ok || text.length > MOST_CHARACTERS) throw new Error(t.failed);
+}
+
+// Returns a function that gives an "api" for each call, which ends when the call is cancelled.
+export function github(token = "") {
+  checkToken(token);
+  const headers = headersWith(token);
+  const cache = createCache();
+  const limits = createLimits(token ? "" : ` Whoever runs this server can set ${TOKEN} to have a higher limit.`);
 
   return (signal) =>
     async function api(path, slim = (data) => data) {
       const hit = cache.get(path);
       if (hit) return hit.data;
-      const part = path.startsWith("search/") ? "search" : "core";
-      if (Date.now() < limitedUntil[part]) throw limitError(part);
-      const { response, text } = await ask(path, signal);
-      check(response, text, { path, part });
-      const data = slim(JSON.parse(text));
+      limits.check(partOf(path));
+      const answer = await ask(path, headers, signal);
+      checkAnswer(answer, path, limits);
+      const data = slim(JSON.parse(answer.text));
       cache.set(path, data);
       return data;
     };

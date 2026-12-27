@@ -255,6 +255,11 @@ function mergedOverTime(user) {
   return box;
 }
 
+function titleOf(achievement, medal) {
+  const name = el("h2", {}, achievement.name + " ", medal);
+  return el("div", {}, name, el("p", { textContent: howTo(achievement) }));
+}
+
 // "onEdit" keeps an edit and updates the rest of the page.
 export function achievementRow(achievement, view, onEdit) {
   const edit = (change) => {
@@ -266,14 +271,10 @@ export function achievementRow(achievement, view, onEdit) {
   };
 
   const medal = el("span", { className: "medal", hidden: true, role: "img", ariaLabel: t.tiers.Gold });
-  const name = el("h2", {}, achievement.name + " ", medal);
-  const title = el("div", {}, name, el("p", { textContent: howTo(achievement) }));
-  const header = el("header", {}, title, valueOf(achievement, view, edit));
   const bar = progressPart(achievement, view);
   const goal = hasTiers(achievement) ? goalPart(achievement, view, edit) : null;
   const history = historyPart(achievement, view);
   const late = latePart(achievement, view);
-  const tip = details(t.tip, el("p", { textContent: t.tips[achievement.id] }));
   const answers = achievement.id === "galaxy-brain" ? [answersLink(view.user)] : [];
   const hasMerged = achievement.id === "pull-shark" && view.counts[achievement.id] > 0;
 
@@ -287,14 +288,14 @@ export function achievementRow(achievement, view, onEdit) {
   return el(
     "li",
     {},
-    header,
+    el("header", {}, titleOf(achievement, medal), valueOf(achievement, view, edit)),
     ...bar.nodes,
     ...answers,
     ...(goal ? [profileTier(achievement, view, edit), goal.line] : []),
     history.guess,
     versus(achievement, view),
     late.box,
-    tip,
+    details(t.tip, el("p", { textContent: t.tips[achievement.id] })),
     ...(goal ? [goal.choice] : []),
     history.trend,
     ...(hasMerged ? [mergedOverTime(view.user)] : []),
