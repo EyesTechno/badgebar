@@ -675,6 +675,12 @@ test("explains that organizations have no achievements", async ({ page }) => {
   }
 });
 
+test("says to check the connection when an answer is cut short", async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.fulfill({ body: '{"login": "octo' }));
+  await page.goto("/?user=octocat");
+  await expect(status(page)).toHaveText("Could not reach GitHub. Check your connection.");
+});
+
 test("says a time to retry when GitHub will answer again", async ({ page }) => {
   let limit;
   const cors = {
