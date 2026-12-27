@@ -32,7 +32,8 @@ export function widthOf(text, { weight = 400, size }) {
   return context.measureText(text).width;
 }
 
-// The size at which a text fits in a width. A canvas would squeeze its letters instead, and a long name is not readable.
+// The size at which a text fits in a width. A canvas would squeeze its letters instead, and a long name could not be
+// read.
 export function sizeToFit(text, { weight, size, max }) {
   const width = widthOf(text, { weight, size });
   return width > max ? Math.floor((size * max) / width) : size;
