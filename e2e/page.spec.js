@@ -616,6 +616,8 @@ test("two tabs do not undo each other's counts", async ({ page, context }) => {
   await page.getByLabel("Galaxy Brain count").fill("8");
   await expect(other.getByLabel("Galaxy Brain count")).toHaveValue("8");
   await other.getByLabel("Pair Extraordinaire count").fill("3");
+  // What one tab saves takes a moment to reach the other.
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("3");
   await page.reload();
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
   await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("3");
