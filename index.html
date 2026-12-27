@@ -379,6 +379,16 @@
       a {
         color: inherit;
       }
+      /* In high contrast the browser gives every background the colour of the page, but not these names of colours. */
+      @media (forced-colors: active) {
+        .bar {
+          border: 1px solid CanvasText;
+        }
+        .bar i,
+        .bar.gold i {
+          background: CanvasText;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .bar i {
           transition: none;
