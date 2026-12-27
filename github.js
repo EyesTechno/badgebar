@@ -39,20 +39,23 @@ function limitText(headers) {
   return t.limit(minute.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }));
 }
 
+function failOffline() {
+  throw new Error(t.offline);
+}
+
 async function api(path, slim = (data) => data) {
   const key = "badgebar-api:" + path;
   const kept = readKept(key);
   if (kept) return kept.data;
 
   const headers = { Accept: "application/vnd.github+json" };
-  const response = await fetch("https://api.github.com/" + path, { headers }).catch(() => {
-    throw new Error(t.offline);
-  });
+  const response = await fetch("https://api.github.com/" + path, { headers }).catch(failOffline);
   if (response.status === 404) throw new Error(t.missing(userIn(path)));
   if (response.status === 403 || response.status === 429) throw new Error(limitText(response.headers));
   if (!response.ok) throw new Error(t.failed);
 
-  const data = slim(await response.json());
+  // The connection can also be lost in the middle of the answer.
+  const data = slim(await response.json().catch(failOffline));
   keep(key, data);
   return data;
 }

@@ -616,6 +616,8 @@ test("two tabs do not undo each other's counts", async ({ page, context }) => {
   await page.getByLabel("Galaxy Brain count").fill("8");
   await expect(other.getByLabel("Galaxy Brain count")).toHaveValue("8");
   await other.getByLabel("Pair Extraordinaire count").fill("3");
+  // What one tab saves takes a moment to reach the other.
+  await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("3");
   await page.reload();
   await expect(page.getByLabel("Galaxy Brain count")).toHaveValue("8");
   await expect(page.getByLabel("Pair Extraordinaire count")).toHaveValue("3");
@@ -673,6 +675,12 @@ test("explains that organizations have no achievements", async ({ page }) => {
     await expect(status(page)).toHaveText("github is an organization. Only people have achievements.");
     await expect(page.getByRole("listitem")).toHaveCount(0);
   }
+});
+
+test("says to check the connection when an answer is cut short", async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.fulfill({ body: '{"login": "octo' }));
+  await page.goto("/?user=octocat");
+  await expect(status(page)).toHaveText("Could not reach GitHub. Check your connection.");
 });
 
 test("says a time to retry when GitHub will answer again", async ({ page }) => {
