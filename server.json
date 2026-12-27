@@ -3,7 +3,7 @@
   "name": "io.github.EyesTechno/badgebar",
   "title": "badgebar",
   "description": "Shows how far a GitHub user is from profile achievements such as Pull Shark and Starstruck",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "websiteUrl": "https://eyestechno.github.io/badgebar/",
   "repository": {
     "url": "https://github.com/EyesTechno/badgebar",
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/EyesTechno/badgebar/releases/download/v0.3.0/badgebar.mcpb",
-      "version": "0.3.0",
+      "identifier": "https://github.com/EyesTechno/badgebar/releases/download/v1.0.0/badgebar.mcpb",
+      "version": "1.0.0",
       "transport": {
         "type": "stdio"
       },
